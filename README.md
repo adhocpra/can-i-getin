@@ -19,6 +19,7 @@ Every school on your shortlist answers the three questions students actually ask
 - **University identity tags:** Carnegie class (R1/R2/Master's/Liberal Arts), "known for" from real program mix, field-strength match, international-community proxy tagline
 - **🚇 Getting-around layer (highlighted differentiator):** many international students have no car. Every school shows a public-transit indicator estimated from Scorecard locale data (large city → transit-friendly; rural → car practically required), and no-car students get car-required campuses penalised in fit score
 - Field selection now affects fit score via program-share data, explained in the breakdown
+- **💼 Campus-life layer (highlighted differentiator, with transport):** on-campus job difficulty estimated from university size (competitive / moderate / many roles — never claimed job counts) and campus vibe (quiet small community → big-city buzz) from enrollment, locale, international share, and retention. Quiz asks vibe preference and whether campus-job income matters; fit score adjusts with explained breakdown bars
 - Compare up to 3 schools side by side
 - Cost calculator with USD/NPR and 4-year totals
 - Shareable links encoding your profile, built for WhatsApp sharing

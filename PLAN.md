@@ -333,3 +333,7 @@ Design rule: every number carries source + year + confidence. No number without 
 - **Field match:** chosen field's degree share feeds fit score with its own breakdown bar and weight slider.
 - **Swipe mode:** card stack, touch/buttons/keys, saved list (localStorage) feeding Compare, "It's a match 🎓" for high-fit Likely saves.
 - **🚇 Transport layer (highlighted differentiator):** quiz asks transport situation; locale/urbanicity (100% coverage) maps to Public-transit friendly / Bus-dependent / Car practically required, labelled an estimate, not a schedule. No-car profile penalises car-required schools in fit (verified: no-car top-10 locales shift to large cities vs car profile). Competitors ignore this; for a student without a car it decides daily life.
+
+## Addendum 3 (Dec 12, 2026): campus-life layer — shipped
+
+On-campus job difficulty (size-derived estimate: competitive <2,500 undergrads, moderate, moderate–many, many roles ≥15,000; high international share flagged as more competition) and campus vibe (quiet small community / calm / lively college town / big-city buzz from enrollment + locale + international share + retention). Quiz: vibe preference + needs campus-job income; both feed fit score with breakdown bars. Never actual job counts. Highlighted alongside transport as differentiators competitors ignore.
