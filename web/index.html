@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-aoJDXxzCLp6PUgNNzkWAjwwWEMuqik8g6aniJHPPvcU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-uXgYu71wLULeMm0wayR+CUwSdYfKaGWfXWlLsNCjLGs='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
 <title>Can I Get In? — Honest US university shortlists for international students</title>
 <meta name="description" content="Free tool for first-time international students: Can I get in? How much scholarship? Is it my best fit? Honest bands and ranges from public US data.">
@@ -237,9 +237,11 @@ const PRIORITY_WEIGHTS={
  reputation:{affordability:10,chance:20,outcomes:35,community:10,size:10,field:20,transport:10,campus:10,jobs:5,climate:5,reputation:60},
  balanced:{affordability:35,chance:25,outcomes:20,community:10,size:10,field:20,transport:15,campus:10,jobs:10,climate:10,reputation:15}};
 const PRIORITY_LABEL={money:"💰 Money first — lowest net cost",reputation:"🏆 Ranking & reputation first",balanced:"⚖️ Balanced — money and reputation"};
-const DEFAULT_PROFILE={gpa:3.6,sat:1300,act:null,budget:28000,field:"Computer Science",region:"any",level:"bachelor",stage:"grade12",englishTest:"none",englishScore:"",transport:"nocar",vibePref:"any",needsJob:"no",climatePref:"any",needsAssistantship:"no",priority:"balanced",weights:Object.assign({},PRIORITY_WEIGHTS.balanced)};
+const GRAD_FIELDS=["Computer Science","Data Science","Artificial Intelligence / Machine Learning","Software Engineering","Electrical Engineering","Mechanical Engineering","Civil Engineering","Chemical Engineering","Biomedical Engineering","Industrial Engineering","Engineering (other)","Mathematics / Statistics","Physics","Chemistry","Biology / Biotechnology","Environmental Science","Agriculture / Food Science","Public Health","Nursing","Pharmacy / Pharmaceutical Sciences","Health Sciences (other)","Business Analytics","MBA / Management","Finance","Accounting","Economics","Psychology","Education","Public Policy / Public Administration","Social Work","Sociology / Political Science","Communications / Media","Architecture / Urban Planning","Law / Legal Studies","Library / Information Science","Languages / Linguistics","History","Philosophy","Arts / Design","Interdisciplinary Studies","Undecided"];
+const DEFAULT_PROFILE={gpa:3.6,sat:1300,act:null,budget:28000,field:"Computer Science",region:"any",level:"bachelor",stage:"grade12",englishTest:"none",englishScore:"",transport:"nocar",vibePref:"any",needsJob:"no",climatePref:"any",needsAssistantship:"no",priority:"balanced",gradFocus:"mixed",fundingNeed:"self",fundingFlex:"flexible",workExp:"0",researchExp:"none",skills:"",priorInst:"unknown",greScore:"",gmatScore:"",advisorFit:"important",careerGoal:"industry",optGoal:"yes",weights:Object.assign({},PRIORITY_WEIGHTS.balanced)};
+const isGrad=p=>p.level==="master"||p.level==="phd";
 const PROFILE_ENUMS={
- field:["Computer Science","Engineering","Business","Data Science / Math","Physical & Life Sciences","Health","Social Sciences","Humanities / Arts","Undecided"],
+ field:["Computer Science","Engineering","Business","Data Science / Math","Physical & Life Sciences","Health","Social Sciences","Humanities / Arts"].concat(GRAD_FIELDS),
  region:["any","northeast","south","midwest","west"],
  level:["bachelor","transfer","master","phd"],
  stage:["grade11","grade12","gap","finalyear","working"],
@@ -249,7 +251,16 @@ const PROFILE_ENUMS={
  needsJob:["no","yes"],
  climatePref:["any","warm","cold-ok"],
  needsAssistantship:["no","yes","must"],
- priority:["money","reputation","balanced"]};
+ priority:["money","reputation","balanced"],
+ gradFocus:["research","coursework","mixed"],
+ fundingNeed:["self","assistantship","full","employer"],
+ fundingFlex:["flexible","partial-ok","full-only"],
+ workExp:["0","1-2","3-5","5+"],
+ researchExp:["none","coursework","thesis","paper","lab"],
+ priorInst:["unknown","top","mid","small"],
+ advisorFit:["critical","important","not"],
+ careerGoal:["industry","academia","startup","public"],
+ optGoal:["yes","no","unsure"]};
 function numIn(v,min,max,fallback){
   if(v==null||v==="")return fallback;
   const n=typeof v==="number"?v:parseFloat(v);
@@ -264,6 +275,13 @@ function sanitizeProfile(raw){
   for(const k of Object.keys(PROFILE_ENUMS))
     if(PROFILE_ENUMS[k].includes(raw[k]))p[k]=raw[k];
   p.englishScore=typeof raw.englishScore==="string"?raw.englishScore.replace(/[<>"']/g,"").slice(0,20):"";
+  for(const k of["skills","greScore","gmatScore"])
+    p[k]=typeof raw[k]==="string"?raw[k].replace(/[<>"']/g,"").slice(0,80):"";
+  /* fundingNeed is the graduate-window control; keep the older
+     needsAssistantship flag in sync for scoring/tags that read it */
+  if(!PROFILE_ENUMS.fundingNeed.includes(raw.fundingNeed))
+    p.fundingNeed=p.needsAssistantship==="must"?"full":p.needsAssistantship==="yes"?"assistantship":"self";
+  p.needsAssistantship=p.fundingNeed==="full"?"must":p.fundingNeed==="assistantship"?"yes":"no";
   const w=(raw.weights&&typeof raw.weights==="object"&&!Array.isArray(raw.weights))?raw.weights:{};
   for(const k of Object.keys(p.weights))p.weights[k]=Math.round(numIn(w[k],0,60,p.weights[k]));
   if(Object.values(p.weights).reduce((a,b)=>a+b,0)<=0)
@@ -303,7 +321,17 @@ function toggleCompare(id){const i=compareSet.indexOf(id);
   saveCompare();render();}
 
 /* identity tags + field match (program-mix shares from Scorecard PCIP) */
-const FIELD_KEY={"Computer Science":"p_cs","Engineering":"p_eng","Business":"p_bus","Data Science / Math":"p_math","Physical & Life Sciences":"p_sci","Health":"p_health","Social Sciences":"p_soc","Humanities / Arts":"p_hum"};
+const FIELD_KEY={"Computer Science":"p_cs","Engineering":"p_eng","Business":"p_bus","Data Science / Math":"p_math","Physical & Life Sciences":"p_sci","Health":"p_health","Social Sciences":"p_soc","Humanities / Arts":"p_hum",
+"Data Science":"p_inter","Artificial Intelligence / Machine Learning":"p_cs","Software Engineering":"p_cs",
+"Electrical Engineering":"p_eng","Mechanical Engineering":"p_eng","Civil Engineering":"p_eng","Chemical Engineering":"p_eng","Biomedical Engineering":"p_eng","Industrial Engineering":"p_eng","Engineering (other)":"p_eng",
+"Mathematics / Statistics":"p_math","Physics":"p_phys","Chemistry":"p_phys","Biology / Biotechnology":"p_bio",
+"Environmental Science":"p_env","Agriculture / Food Science":"p_ag","Public Health":"p_health","Nursing":"p_health",
+"Pharmacy / Pharmaceutical Sciences":"p_health","Health Sciences (other)":"p_health","Business Analytics":"p_bus",
+"MBA / Management":"p_bus","Finance":"p_bus","Accounting":"p_bus","Economics":"p_socsci","Psychology":"p_psych",
+"Education":"p_edu","Public Policy / Public Administration":"p_pub","Social Work":"p_pub",
+"Sociology / Political Science":"p_socsci","Communications / Media":"p_comm","Architecture / Urban Planning":"p_arch",
+"Law / Legal Studies":"p_legal","Library / Information Science":"p_lib","Languages / Linguistics":"p_lang",
+"History":"p_hist","Philosophy":"p_phil","Arts / Design":"p_arts","Interdisciplinary Studies":"p_inter"};
 const FIELD_LABEL={p_cs:"Computer science",p_eng:"Engineering",p_bus:"Business",p_math:"Math & statistics",p_sci:"Sciences",p_health:"Health",p_soc:"Social sciences",p_hum:"Humanities & arts",p_sport:"Sports & fitness programs"};
 function fieldShare(p,u){const k=FIELD_KEY[p.field];return k?(u[k]||0):null}
 function carnegie(u){const m={15:["R1 Research University","Doctoral, very high research activity"],16:["R2 Research University","Doctoral, high research activity"],17:["Doctoral / Professional University",""],18:["Master's University (large programs)",""],19:["Master's University (medium programs)",""],20:["Master's University (small programs)",""],21:["Liberal Arts College","Arts & sciences focus"],22:["Baccalaureate College","Diverse fields"],23:["Baccalaureate / Associate's College",""],14:["Baccalaureate / Associate's College","Associate's dominant"],24:["Special Focus: Faith-Related",""],25:["Special Focus: Medical",""],26:["Special Focus: Health Professions",""],27:["Special Focus: Engineering School",""]};
@@ -369,7 +397,7 @@ function supportInfo(u){
   const score=parts.length?parts.reduce((a,b)=>a+b,0)/parts.length:.4;
   return{score,label:score>=.65?"🧭 Strong international support (proxy)":score>=.4?"🧭 Moderate international support (proxy)":"🧭 Thin international support (proxy)",
    why:"Proxy from international share"+(u.grad_rate_intl!=null?" and international graduation rate "+pct(u.grad_rate_intl):"")+". ESL/bridge programs are not in our data — ask the international office."};}
-const STEM_FIELDS=["Computer Science","Engineering","Data Science / Math","Physical & Life Sciences","Health"];
+const STEM_FIELDS=["Computer Science","Engineering","Data Science / Math","Physical & Life Sciences","Health","Data Science","Artificial Intelligence / Machine Learning","Software Engineering","Electrical Engineering","Mechanical Engineering","Civil Engineering","Chemical Engineering","Biomedical Engineering","Industrial Engineering","Engineering (other)","Mathematics / Statistics","Physics","Chemistry","Biology / Biotechnology","Environmental Science","Agriculture / Food Science","Public Health","Nursing","Pharmacy / Pharmaceutical Sciences","Health Sciences (other)","Business Analytics"];
 function feeInfo(u){
   if(u.fee_status==="free")return{label:"🆓 Application: FREE",known:0,free:true,why:"Curated fee data ("+u.fee_source+"). Verify on admissions page before applying."};
   if(u.fee_status==="waivable")return{label:"🆓 Application: waivable"+(u.fee_amount?" (normally $"+u.fee_amount+")":""),known:0,free:true,why:"Curated fee data ("+u.fee_source+"). Waiver route/timing matters — verify."};
@@ -567,6 +595,21 @@ function strengthsWatchouts(p,u,c,a,f){
     if(ai.tier==="Strong")good.push([88,"🔬 RA/GA outlook: Strong (estimate from research activity — confirm with department)"]);
     else if(ai.tier==="Limited")bad.push([88,"🔬 RA/GA outlook: Limited (estimate) — assistantship funding you need is unlikely here; confirm with the department before counting on it"]);
     else bad.push([45,"🔬 RA/GA outlook: only Moderate (estimate) — possible, not a plan; confirm with the department"]);}
+  if(isGrad(p)){
+    if(u.highest_degree!=null&&u.highest_degree<4)bad.push([99,"🎓 No graduate degree offered here — cannot admit you to a "+(p.level==="phd"?"PhD":"master's")]);
+    if(u.ccbasic===15)good.push([82,"🔬 R1 research university — deepest lab/RA ecosystem"]);
+    else if(u.ccbasic===16)good.push([70,"🔬 R2 research university — real research activity, often less PhD competition"]);
+    if(u.grad_enrollment>=3000)good.push([62,"🎓 "+u.grad_enrollment.toLocaleString()+" graduate students — established grad community"]);
+    if(p.fundingNeed==="full"&&assistantshipInfo(p,u).tier!=="Strong")
+      bad.push([94,"💸 You need full funding; RA/GA outlook here is "+assistantshipInfo(p,u).tier+" (estimate) — funding gap risk. "+(p.level==="phd"?"An unfunded PhD offer is usually a soft no.":"Master's full funding is rare; widen the list.")]);
+    if(p.fundingFlex==="full-only"&&net!=null&&net>budget)
+      bad.push([90,"💸 Full-funding-only, but est. net is "+fmt$(net-budget)+"/yr over budget before any assistantship"]);
+    if(p.advisorFit==="critical")bad.push([50,"🧑‍🏫 Advisor/lab fit is decisive and NOT in public data — check faculty pages and email professors before applying"]);
+    if(p.careerGoal==="academia"&&u.ccbasic!==15&&u.ccbasic!==16)
+      bad.push([66,"🎓 Academia goal but not an R1/R2 — research mentorship and placement may be thinner"]);
+    if(p.optGoal==="yes"&&!STEM_FIELDS.includes(p.field))
+      bad.push([58,"🛂 OPT goal but "+p.field+" is usually not STEM-designated — likely 12 months OPT, verify program CIP"]);
+  }
   if(feeInfo(u).free)good.push([55,"🆓 Application free/waivable (curated data — verify)"]);
   if(u.grad_rate_150>=.8)good.push([58,"🎓 "+pct(u.grad_rate_150)+" graduation rate"]);
   if(net!=null&&net>budget)bad.push([92,"💸 Est. net "+fmt$(net)+"/yr is "+fmt$(net-budget)+"/yr above your "+fmt$(budget)+" budget — aid would need to beat our estimate"]);
@@ -638,6 +681,23 @@ const STAGE_TIMELINE={grade11:["~18–24 months to intake","Now: keep grades up,
 /* scoring — mirrors pipeline/score.py */
 function studentSAT(p){return p.sat||(p.act?ACT_TO_SAT[p.act]:null)}
 function chance(p,u){
+  if(isGrad(p)&&u.kind!=="cc"){
+    if(u.highest_degree!=null&&u.highest_degree<4)
+      return{band:"Unknown",score:.08,basis:"no graduate degree offered here (highest degree is bachelor's) — this school cannot admit you to a "+(p.level==="phd"?"PhD":"master's"),conf:"medium"};
+    let score=u.admit_rate==null?.45:.25+.55*u.admit_rate;
+    const notes=["graduate admissions are department-level"+(p.level==="phd"?" and advisor-dependent":"")+"; overall university admit rate "+pct(u.admit_rate)+" is only a rough proxy"];
+    if(p.gpa)score+=clamp((p.gpa-3.3)*.22,-.14,.14);
+    const re={none:0,coursework:.02,thesis:.05,paper:.09,lab:.07}[p.researchExp]||0;
+    const we={"0":0,"1-2":.02,"3-5":.04,"5+":.05}[p.workExp]||0;
+    score+=p.level==="phd"?re+we*.4:re*.6+we;
+    if(re)notes.push("your research experience ("+p.researchExp+") helps, especially for PhD");
+    if(we)notes.push("your work experience ("+p.workExp+" yrs) helps, especially for professional master's");
+    const fs=fieldShare(p,u);
+    if(fs!=null&&fs>=.10){score+=.04;notes.push(pct(fs)+" of degrees here are in/near "+p.field+" — a real program presence");}
+    if(p.advisorFit==="critical"&&p.level==="phd")notes.push("advisor fit decides PhD admits — no dataset can score that; email professors");
+    score=clamp(score,.03,.95);
+    return{band:score>=.65?"Likely":score>=.38?"Match":"Reach",score,basis:notes.join("; ")+". Estimate only — GRE/GMAT, SOP, and recommenders are not scored.",conf:"low"};
+  }
   if(u.kind==="cc"&&u.open_admission)return{band:"Likely",score:.9,basis:"open admission (Scorecard OPENADMP) — most community colleges admit all qualified applicants; F-1 paperwork and English readiness still apply",conf:"medium"};
   if(u.admit_rate==null)return{band:"Unknown",score:.5,basis:"admit rate not reported",conf:"low"};
   let score=.05+.95*u.admit_rate;const notes=["overall admit rate "+pct(u.admit_rate)];let conf="medium";
@@ -682,7 +742,7 @@ function fit(p,u,cscore,a){
   const n=u.undergrad_enrollment||0;
   const size=(n>=2000&&n<=25000)?1:(n?.7:.4);
   const fs=fieldShare(p,u);
-  const field=fs==null?.5:clamp(Math.sqrt(fs/.30));
+  const field=fs==null?.5:clamp(Math.sqrt(fs/(isGrad(p)?.18:.30)));
   const tr=transitInfo(u);
   const transport=p.transport==="nocar"?(tr?tr.score:.4):p.transport==="car"?.9:.7;
   const vb=vibeInfo(u);
@@ -692,13 +752,22 @@ function fit(p,u,cscore,a){
   const reputation=reputationInfo(u).score;
   const confidence=dataConfidence(u);
   const assistantship=assistantshipInfo(p,u).score;
-  const comp={affordability:afford,chance:cscore,outcomes,community,size,field,transport,campus,jobs,climate,reputation,confidence,assistantship};
+  const research=assistantship;
+  const funding=p.fundingNeed==="full"?assistantship:p.fundingNeed==="assistantship"?.4+.6*assistantship:p.fundingNeed==="employer"?.85:afford;
+  const comp={affordability:afford,chance:cscore,outcomes,community,size,field,transport,campus,jobs,climate,reputation,confidence,assistantship,research,funding};
   /* RA/GA weight only when it matters: graduate pathway + funding need.
      Not a slider — answering the quiz question is the control. */
-  const assistW=(p.level==="master"||p.level==="phd")
-    ?(p.needsAssistantship==="must"?45:p.needsAssistantship==="yes"?25:0):0;
-  const tw=(Object.keys(w).reduce((x,k)=>x+(w[k]||0),0)+assistW)||1;
-  let score=(Object.keys(w).reduce((s,k)=>s+(comp[k]||0)*(w[k]||0),0)+assistantship*assistW)/tw*100;
+  const assistW=isGrad(p)
+    ?(p.fundingNeed==="full"?55:p.fundingNeed==="assistantship"?35:0):0;
+  const gw=Object.assign({},w);
+  if(isGrad(p)){ /* graduate fit: field + research first, lived reality secondary */
+    gw.field=(gw.field||0)*1.8;gw.reputation=(gw.reputation||0)*1.3;
+    gw.jobs=(gw.jobs||0)*.3;gw.campus=(gw.campus||0)*.4;
+    gw.transport=(gw.transport||0)*.6;gw.climate=(gw.climate||0)*.6;gw.size=(gw.size||0)*.5;}
+  const gradExtra=isGrad(p)?research*30+funding*25:0;
+  const tw=(Object.keys(gw).reduce((x,k)=>x+(gw[k]||0),0)+assistW+(isGrad(p)?55:0))||1;
+  let score=(Object.keys(gw).reduce((s,k)=>s+(comp[k]||0)*(gw[k]||0),0)+assistantship*assistW+gradExtra)/tw*100;
+  if(isGrad(p)&&u.highest_degree!=null&&u.highest_degree<4)score=Math.min(score,15);
   /* guardrail: tiny / thin-data schools must not top the list on cheapness alone.
      Strongest in money mode, mild balanced, minimal reputation mode (small elite
      colleges like Caltech/Cooper Union are legitimately selective). */
@@ -717,7 +786,8 @@ function scoreAll(p){
     /* Ranking-first: budget gate goes soft for genuinely selective schools —
        Harvard is expensive, but everyone wants a shot. Shown with a warning,
        never hidden, never disguised as affordable. */
-    const softIn=!passesGate&&p.priority==="reputation"&&u.kind!=="cc"&&reputationInfo(u).score>=.55;
+    const softIn=!passesGate&&u.kind!=="cc"&&((p.priority==="reputation"&&reputationInfo(u).score>=.55)
+      ||(isGrad(p)&&(p.fundingNeed==="full"||p.fundingNeed==="assistantship")&&assistantshipInfo(p,u).score>=.45));
     if(!passesGate&&!softIn)continue;
     const c=chance(p,u),f=fit(p,u,c.score,a);
     const overBudget=a.net>p.budget?{netGap:a.net-p.budget,aidNeeded:Math.max(u.intl_sticker_cost-p.budget,0)}:null;
@@ -741,8 +811,8 @@ const controlName=c=>({1:"Public",2:"Private nonprofit",3:"Private for-profit"}[
 const localeName=l=>({11:"Large city",12:"Midsize city",13:"Small city",21:"Large suburb",22:"Midsize suburb",23:"Small suburb",31:"Fringe town",32:"Distant town",33:"Remote town",41:"Fringe rural",42:"Distant rural",43:"Remote rural"}[l]||"");
 /* ---------- shared bits ---------- */
 function fitBars(f){
-  const labels={affordability:"Affordability",chance:"Admit chance",outcomes:"Outcomes",community:"Intl community",size:"Size",field:"Field strength",transport:"Getting around",campus:"Campus life fit",jobs:"Campus-job access",climate:"Climate comfort",reputation:"Reputation (proxy)",confidence:"Data confidence",assistantship:"RA/GA outlook (est.)"};
-  return Object.keys(labels).map(k=>
+  const labels={affordability:"Affordability",chance:"Admit chance",outcomes:"Outcomes",community:"Intl community",size:"Size",field:"Field strength",transport:"Getting around",campus:"Campus life fit",jobs:"Campus-job access",climate:"Climate comfort",reputation:"Reputation (proxy)",confidence:"Data confidence",assistantship:"RA/GA outlook (est.)",research:"Research strength (est.)",funding:"Funding match (est.)"};
+  return Object.keys(labels).filter(k=>isGrad(profile)||(k!=="research"&&k!=="funding")).map(k=>
     '<div class="comp"><span>'+labels[k]+'</span><div class="bar"><i style="width:'+Math.round(f.comp[k]*100)+'%"></i></div><span>'+Math.round(f.comp[k]*100)+'</span></div>').join("");
 }
 function lensesHTML(s){
@@ -764,7 +834,7 @@ function answersHTML(s){
   +'<div class="ans"><div class="q">Can I get in?</div><div class="big band-'+s.c.band+'">'+s.c.band+'</div>'
   +'<div class="small mut">'+esc(s.c.basis)+' <span class="conf">confidence: '+s.c.conf+'</span></div></div>'
   +'<div class="ans"><div class="q">How much scholarship? (estimate)</div><div class="big">'+fmt$(s.a.low)+'–'+fmt$(s.a.high)+'<span class="small mut"> /yr</span></div>'
-  +'<div class="small mut">Sticker '+fmt$(u.intl_sticker_cost)+' → est. net <b>'+fmt$(s.a.net)+'/yr</b> ('+fmtNPR(s.a.net)+') · '+(u.kind==="cc"?('2+2 est. total <b>'+fmt$(s.a.net==null?null:s.a.net*2+medianUniNet()*2)+'</b> (2 yrs here + 2 yrs at median four-year sticker '+fmt$(medianUniNet())+'/yr; saving vs 4 yrs direct ≈ '+fmt$(s.a.net==null?null:Math.max(medianUniNet()*4-(s.a.net*2+medianUniNet()*2),0))+') <span class="conf">estimate, before transfer aid</span>'):('4-yr net '+fmt$(s.a.net==null?null:s.a.net*4)))+' <span class="conf">confidence: '+s.a.conf+'</span></div></div>'
+  +'<div class="small mut">Sticker '+fmt$(u.intl_sticker_cost)+' → est. net <b>'+fmt$(s.a.net)+'/yr</b> ('+fmtNPR(s.a.net)+') · '+(isGrad(profile)?((profile.level==="phd"?"5-yr":"2-yr")+' net before assistantship '+fmt$(s.a.net==null?null:s.a.net*(profile.level==="phd"?5:2))+' <span class="conf">funding can change this entirely — see RA/GA outlook</span>'):u.kind==="cc"?('2+2 est. total <b>'+fmt$(s.a.net==null?null:s.a.net*2+medianUniNet()*2)+'</b> (2 yrs here + 2 yrs at median four-year sticker '+fmt$(medianUniNet())+'/yr; saving vs 4 yrs direct ≈ '+fmt$(s.a.net==null?null:Math.max(medianUniNet()*4-(s.a.net*2+medianUniNet()*2),0))+') <span class="conf">estimate, before transfer aid</span>'):('4-yr net '+fmt$(s.a.net==null?null:s.a.net*4)))+' <span class="conf">confidence: '+s.a.conf+'</span></div></div>'
   +'<div class="ans"><div class="q">Best fit for you?</div><div class="big">'+s.f.score.toFixed(0)+'<span class="small mut"> / 100</span></div>'+fitBars(s.f)+'</div>'
   +'</div>';
 }
@@ -860,13 +930,94 @@ function viewHome(){
   +'<a class="btn" href="#/quiz">Build my shortlist →</a> <a class="btn ghost" href="#/swipe">Try swipe mode 💚</a></div>';
 }
 
+function selRow(id,label,opts,val,hint){
+  return '<div><label class="f" for="'+id+'">'+label+'</label><select name="'+id.slice(2)+'" id="'+id+'">'
+  +opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===val?' selected':'')+'>'+o[1]+'</option>').join("")
+  +'</select>'+(hint?'<div class="hint">'+hint+'</div>':'')+'</div>';}
+function viewGradQuiz(p){
+  const w=p.weights,phd=p.level==="phd";
+  return '<h2 class="page">'+(phd?"PhD":"Master's")+' profile</h2>'
+  +'<p class="mut">A different window for graduate study: funding, experience, and research fit decide this — not SAT/ACT. Nothing is uploaded; this stays in your browser.</p>'
+  +'<div class="honesty">'+LEVEL_NOTE[p.level]+'</div>'
+  +'<form id="quiz" class="card">'
+  +'<div class="row"><div><label class="f" for="q-level">Entry pathway</label><select name="level" id="q-level" data-change="level">'
+  +[["bachelor","Direct bachelor's"],["transfer","Community college → transfer"],["master","Master's"],["phd","PhD"]]
+    .map(o=>'<option value="'+o[0]+'"'+(o[0]===p.level?' selected':'')+'>'+o[1]+'</option>').join("")
+  +'</select><div class="hint">Switching pathway swaps the whole question set.</div></div>'
+  +selRow("q-stage","Where are you now?",[["finalyear","Final year of bachelor's"],["working","Working / graduated"],["gap","Gap year"]],p.stage==="grade11"||p.stage==="grade12"?"finalyear":p.stage,STAGE_TIMELINE[p.stage==="grade11"||p.stage==="grade12"?"finalyear":p.stage][0])
+  +'</div>'
+  +'<h3 style="margin:20px 0 2px">🎓 Your degree goal</h3>'
+  +'<div class="row"><div><label class="f" for="q-field">Field of study</label><select name="field" id="q-field">'
+  +GRAD_FIELDS.map(f=>'<option'+(f===p.field?' selected':'')+'>'+f+'</option>').join("")
+  +'</select><div class="hint">Field strength weighs heavily for graduate fit (program-mix share of degrees, Scorecard PCIP). Sub-field/lab fit is not in public data — check faculty pages.</div></div>'
+  +selRow("q-gradFocus","Research or coursework focus?",[["research","Research-heavy (thesis / lab)"],["mixed","Mixed"],["coursework","Coursework / professional"]],p.gradFocus,phd?"PhD is research by definition; this tunes how much research strength counts.":"Thesis/research master's programs open more RA doors.")
+  +'</div>'
+  +'<div class="row">'
+  +selRow("q-careerGoal","Career goal after the degree",[["industry","Industry job"],["academia","Academia / research career"],["startup","Startup / own venture"],["public","Government / NGO / public sector"]],p.careerGoal,"")
+  +selRow("q-optGoal","US work authorization (OPT) goal?",[["yes","Yes — I want OPT after graduating"],["unsure","Not sure"],["no","No — returning home / elsewhere"]],p.optGoal,"STEM-designated programs can mean 36 months OPT vs 12. Verify the specific program CIP with each school.")
+  +'</div>'
+  +'<h3 style="margin:20px 0 2px">💸 Funding — the deciding question</h3>'
+  +'<div class="row">'
+  +selRow("q-fundingNeed","How will you fund this degree?",[["full","I need full funding (waiver + stipend)"],["assistantship","I need an RA/GA/TA assistantship"],["self","Self / family funded"],["employer","Employer sponsored"]],p.fundingNeed,phd?"Funded offers are the PhD norm at research universities; an unfunded PhD offer is usually a soft no.":"Most master's students self-pay; assistantships concentrate at R1/R2 universities and in STEM. Outlook is estimated from research activity — never a guarantee.")
+  +selRow("q-fundingFlex","Funding flexibility",[["full-only","Full funding only — otherwise I cannot attend"],["partial-ok","Partial funding + some self-pay is OK"],["flexible","Flexible"]],p.fundingFlex,"")
+  +'</div>'
+  +'<div class="row"><div><label class="f" for="q-budget">Self-pay budget per year (USD, all-in)</label><input name="budget" id="q-budget" type="number" step="500" min="0" value="'+p.budget+'">'
+  +'<div class="hint" id="budgetNpr">≈ '+fmtNPR(p.budget)+' per year (approx. rate रू '+NPR+'/$1). What you can cover yourself if funding falls short.</div></div>'
+  +selRow("q-advisorFit","Advisor / lab fit importance",[["critical","Critical — specific professors in mind"],["important","Important"],["not","Not a factor (coursework degree)"]],p.advisorFit,phd?"For PhD, one professor wanting you matters more than any score here.":"")
+  +'</div>'
+  +'<h3 style="margin:20px 0 2px">🧪 Experience</h3>'
+  +'<div class="row">'
+  +selRow("q-workExp","Relevant work experience",[["0","None / internships only"],["1-2","1–2 years"],["3-5","3–5 years"],["5+","5+ years"]],p.workExp,"Weighs more for professional master's (MBA, analytics, engineering management).")
+  +selRow("q-researchExp","Research experience",[["none","None yet"],["coursework","Course projects"],["thesis","Undergraduate thesis"],["lab","Research lab / assistant"],["paper","Paper published / under review"]],p.researchExp,phd?"The single strongest PhD signal after grades.":"")
+  +'</div>'
+  +'<div class="row"><div><label class="f" for="q-skills">Key skills / tools (comma separated)</label><input name="skills" id="q-skills" value="'+esc(p.skills||"")+'" placeholder="e.g. Python, PyTorch, wet lab, Stata">'
+  +'<div class="hint">Used in your professor outreach draft. Not scored — no dataset can judge skills honestly.</div></div>'
+  +selRow("q-priorInst","Your bachelor's institution",[["unknown","Prefer not to say"],["top","Well-known / top in my country"],["mid","Mid-tier university"],["small","Small / lesser-known college"]],p.priorInst,"Context for your own planning; not scored — committees vary too much.")
+  +'</div>'
+  +'<h3 style="margin:20px 0 2px">📝 Scores</h3>'
+  +'<div class="row"><div><label class="f" for="q-gpa">Bachelor\'s GPA (4.0 scale)</label><input name="gpa" id="q-gpa" type="number" step="0.01" min="0" max="4" value="'+p.gpa+'">'
+  +'<div class="hint">Most programs expect 3.0+; funded PhD admits often 3.5+. Universities convert transcripts their own way.</div></div>'
+  +'<div><label class="f" for="q-englishTest">English test</label><select name="englishTest" id="q-englishTest">'
+  +[["none","Not taken yet"],["ielts","IELTS"],["toefl","TOEFL iBT"],["duolingo","Duolingo English Test"]]
+    .map(o=>'<option value="'+o[0]+'"'+(o[0]===p.englishTest?' selected':'')+'>'+o[1]+'</option>').join("")
+  +'</select><input name="englishScore" id="q-englishScore" value="'+esc(p.englishScore||"")+'" placeholder="Score, e.g. IELTS 7.5" style="margin-top:8px">'
+  +'<div class="hint">Graduate minimums are usually higher (often IELTS 6.5–7.0 / TOEFL 90–100). Per-program minimums are not in our dataset — honest gap.</div></div></div>'
+  +'<div class="row"><div><label class="f" for="q-greScore">GRE score (optional)</label><input name="greScore" id="q-greScore" value="'+esc(p.greScore||"")+'" placeholder="e.g. 320, or leave blank">'
+  +'<div class="hint">Many programs are now GRE-optional or waived — never required here. Check each program; a strong score can still help funding at some schools.</div></div>'
+  +'<div><label class="f" for="q-gmatScore">GMAT score (optional, business)</label><input name="gmatScore" id="q-gmatScore" value="'+esc(p.gmatScore||"")+'" placeholder="e.g. 650, or leave blank">'
+  +'<div class="hint">MBA/business programs increasingly accept GRE or waivers. Optional here.</div></div></div>'
+  +'<h3 style="margin:20px 0 2px">📍 Location & life (secondary, still real)</h3>'
+  +'<div class="row"><div><label class="f" for="q-region">Region preference</label><select name="region" id="q-region">'
+  +[["any","Anywhere in the US"],["northeast","Northeast"],["south","South (incl. Texas)"],["midwest","Midwest"],["west","West (incl. California)"]]
+    .map(r=>'<option value="'+r[0]+'"'+(r[0]===p.region?' selected':'')+'>'+r[1]+'</option>').join("")+'</select></div>'
+  +selRow("q-transport","🚇 Transport situation",[["nocar","No car — public transit"],["car","I will have a car"],["dontcare","Doesn't matter"]],p.transport,"")
+  +'</div>'
+  +'<div class="row">'
+  +selRow("q-climatePref","🌤️ Climate comfort",[["any","Any climate"],["warm","Warm / mild only"],["cold-ok","Cold is fine"]],p.climatePref,"")
+  +selRow("q-vibePref","🎉 Campus vibe",[["any","No preference"],["quiet","Quiet, close-knit"],["lively","Lively, lots happening"]],p.vibePref,"Graduate life is department-centred; vibe counts less here.")
+  +'</div>'
+  +'<h3 style="margin:22px 0 2px">What matters most?</h3>'
+  +'<div class="priogrid">'
+  +[["money","💰 <b>Money / funding</b><br><span class=\"mut\">Lowest net cost and funding outlook first.</span>"],
+     ["reputation","🏆 <b>Ranking & reputation</b><br><span class=\"mut\">Research strength and selectivity first; expensive schools stay visible with warnings.</span>"],
+     ["balanced","⚖️ <b>Balanced</b><br><span class=\"mut\">Funding, field strength, and reputation together.</span>"]]
+    .map(o=>'<label><input type="radio" name="priority" value="'+o[0]+'"'+(p.priority===o[0]?' checked':'')+' data-change="priority">'+o[1]+'</label>').join("")
+  +'</div>'
+  +'<h3 style="margin:22px 0 2px">Fine-tune the weights</h3><p class="hint">Field strength and research/funding are boosted automatically for graduate profiles.</p>'
+  +[["affordability","Affordability"],["reputation","Ranking & reputation (proxy)"],["chance","Getting admitted (estimate)"],["outcomes","Outcomes"],["community","International community"],["field","Strength in my field"],["transport","Getting around"],["climate","Climate comfort"]]
+    .map(x=>'<label class="f" for="w-'+x[0]+'">'+x[1]+' <span class="mut" id="wv-'+x[0]+'">('+w[x[0]]+')</span></label>'
+      +'<input type="range" min="0" max="60" id="w-'+x[0]+'" name="w-'+x[0]+'" value="'+w[x[0]]+'" data-weight="'+x[0]+'">').join("")
+  +'<div class="actions"><button class="btn" type="submit">See my graduate shortlist →</button></div></form>';
+}
+
 function viewQuiz(){
+  if(isGrad(profile))return viewGradQuiz(profile);
   const p=profile,w=p.weights;
   const fields=["Computer Science","Engineering","Business","Data Science / Math","Physical & Life Sciences","Health","Social Sciences","Humanities / Arts","Undecided"];
   return '<h2 class="page">Your profile</h2><p class="mut">Two minutes. Nothing is uploaded — this stays in your browser and in links you choose to share.</p>'
   +'<div class="honesty">📚 Covers four-year colleges and universities for direct entry, plus community colleges listed separately under the transfer pathway — never mixed into the direct bachelor’s list. Pick the transfer pathway to see community colleges instead — the two lists never mix.</div>'
   +'<form id="quiz" class="card">'
-  +'<div class="row"><div><label class="f" for="q-level">Entry pathway</label><select name="level" id="q-level">'
+  +'<div class="row"><div><label class="f" for="q-level">Entry pathway</label><select name="level" id="q-level" data-change="level">'
   +[["bachelor","Direct bachelor's"],["transfer","Community college → transfer to university"],["master","Master's"],["phd","PhD"]]
     .map(o=>'<option value="'+o[0]+'"'+(o[0]===p.level?' selected':'')+'>'+o[1]+'</option>').join("")
   +'</select><div class="hint">'+LEVEL_NOTE[p.level]+'</div></div>'
@@ -937,16 +1088,23 @@ function applyPriority(v){
 }
 function bindQuiz(){
   const f=$("#quiz");if(!f)return;
-  f.budget.addEventListener("input",()=>{$("#budgetNpr").textContent="≈ "+fmtNPR(+f.budget.value||0)+" per year (approx. rate रू "+NPR+"/$1)"});
+  if(f.budget)f.budget.addEventListener("input",()=>{const el=$("#budgetNpr");if(el)el.textContent="≈ "+fmtNPR(+f.budget.value||0)+" per year (approx. rate रू "+NPR+"/$1)"});
   f.addEventListener("submit",e=>{e.preventDefault();
-    const raw={gpa:f.gpa.value,budget:f.budget.value,
-      sat:f.sat.value||null,act:f.act.value||null,
+    const val=(n,d)=>f[n]?f[n].value:d;
+    const raw=Object.assign({},profile,{gpa:f.gpa.value,budget:f.budget.value,
+      sat:val("sat",null)||null,act:val("act",null)||null,
       field:f.field.value,region:f.region.value,level:f.level.value,stage:f.stage.value,
       englishTest:f.englishTest.value,englishScore:f.englishScore.value.trim(),
-      transport:f.transport.value,vibePref:f.vibePref.value,needsJob:f.needsJob.value,
-      climatePref:f.climatePref.value,needsAssistantship:f.needsAssistantship.value,
+      transport:f.transport.value,vibePref:f.vibePref.value,needsJob:val("needsJob",profile.needsJob),
+      climatePref:f.climatePref.value,needsAssistantship:val("needsAssistantship",profile.needsAssistantship),
+      gradFocus:val("gradFocus",profile.gradFocus),fundingNeed:val("fundingNeed",profile.fundingNeed),
+      fundingFlex:val("fundingFlex",profile.fundingFlex),workExp:val("workExp",profile.workExp),
+      researchExp:val("researchExp",profile.researchExp),skills:val("skills",profile.skills).trim(),
+      priorInst:val("priorInst",profile.priorInst),greScore:val("greScore",profile.greScore).trim(),
+      gmatScore:val("gmatScore",profile.gmatScore).trim(),advisorFit:val("advisorFit",profile.advisorFit),
+      careerGoal:val("careerGoal",profile.careerGoal),optGoal:val("optGoal",profile.optGoal),
       priority:(f.querySelector('input[name="priority"]:checked')||{}).value||"balanced",
-      weights:{}};
+      weights:{}});
     for(const k of Object.keys(DEFAULT_PROFILE.weights)){
       const el=f["w-"+k];raw.weights[k]=el?el.value:DEFAULT_PROFILE.weights[k];}
     profile=sanitizeProfile(raw);
@@ -1185,6 +1343,12 @@ function viewUni(id){
       +row("Graduate students",u.grad_enrollment!=null?u.grad_enrollment.toLocaleString():"Not reported","Scorecard GRADS")
       +row("Graduate degrees offered",u.highest_degree>=4?"Yes (master's/doctoral)":u.highest_degree===3?"No — bachelor's is the highest degree":"Not reported","Scorecard HIGHDEG")
       +row("How funding is actually won","Email professors whose research matches yours (read a recent paper first), ask the department about RA/TA/GA lines and deadlines — funding deadlines are often earlier than admission deadlines. Get any waiver/stipend promise in the offer letter, in writing.","how-to, general")
+      +row("Your funding need",{full:"Full funding (waiver + stipend)",assistantship:"RA/GA/TA assistantship",self:"Self / family funded",employer:"Employer sponsored"}[profile.fundingNeed]+" · flexibility: "+profile.fundingFlex,"your profile")
+      +row("Funding outlook for you",profile.fundingNeed==="full"||profile.fundingNeed==="assistantship"
+        ?(assistantshipInfo(profile,u).tier==="Strong"?"Plausible here on research-activity evidence — still department-decided; email professors and ask about funded lines before applying.":"Risky here: outlook is "+assistantshipInfo(profile,u).tier+" (estimate) while you need funding. Keep Strong-outlook schools on your list.")
+        :"You are not depending on an assistantship; treat any RA/GA/TA as a bonus and judge on net cost + field strength.","estimate, labelled")
+      +row("Deadlines","Graduate funding deadlines are often weeks-to-months earlier than admission deadlines (many Dec–Jan for fall). Exact program deadlines are NOT in our dataset — check the department page now, not later.","honest gap")
+      +row("GRE / GMAT","Many programs are test-optional or waived; requirements are per-program and not in our data. Your profile: GRE "+(profile.greScore||"not entered")+", GMAT "+(profile.gmatScore||"not entered")+".","honest gap")
       +row("Guide",'<a href="/masters-assistantships.html">Master\'s & PhD assistantships: RA, TA, GA explained honestly</a>',"this site")
       +'</table></div>':"")
   +'<div class="card" style="margin-top:14px"><h3 style="margin-top:0">'+(u.kind==="cc"?"Transfer pathway (2+2)":"Transfer-friendliness")+'</h3><table>'
@@ -1214,7 +1378,7 @@ function viewUni(id){
   +'<div class="kv"><span>Out-of-state tuition + fees</span><b>'+fmt$(u.tuition_out_state)+'</b></div>'
   +'<div class="kv"><span>Estimated scholarship / yr</span><b>'+fmt$(a.low)+'–'+fmt$(a.high)+'</b></div>'
   +'<div class="kv"><span>Estimated net cost / yr</span><b>'+fmt$(a.net)+' · '+fmtNPR(a.net)+'</b></div>'
-  +(u.kind==="cc"?'<div class="kv"><span>Estimated 2+2 total (2 yrs here + 2 yrs median four-year)</span><b>'+fmt$(a.net==null?null:a.net*2+medianUniNet()*2)+' · '+fmtNPR(a.net==null?null:a.net*2+medianUniNet()*2)+'</b></div>':'<div class="kv"><span>Estimated 4-year net</span><b>'+fmt$(a.net==null?null:a.net*4)+' · '+fmtNPR(a.net==null?null:a.net*4)+'</b></div>')
+  +(isGrad(profile)?'<div class="kv"><span>Estimated '+(profile.level==="phd"?"5-year PhD":"2-year master\'s")+' net before assistantship</span><b>'+fmt$(a.net==null?null:a.net*(profile.level==="phd"?5:2))+' · '+fmtNPR(a.net==null?null:a.net*(profile.level==="phd"?5:2))+'</b></div>':u.kind==="cc"?'<div class="kv"><span>Estimated 2+2 total (2 yrs here + 2 yrs median four-year)</span><b>'+fmt$(a.net==null?null:a.net*2+medianUniNet()*2)+' · '+fmtNPR(a.net==null?null:a.net*2+medianUniNet()*2)+'</b></div>':'<div class="kv"><span>Estimated 4-year net</span><b>'+fmt$(a.net==null?null:a.net*4)+' · '+fmtNPR(a.net==null?null:a.net*4)+'</b></div>')
   +'<p class="small mut">'+esc(a.note)+' NPR at approx. रू '+NPR+'/$1.</p></div>'
   +'<div class="card" style="margin-top:14px"><h3 style="margin-top:0">Outreach — talk to real people</h3>'
   +'<p class="mut small">Students who already study there are the best source on aid reality, housing, and community. Find them through public pages, then send a short message <b>yourself</b> — we draft, you send.</p>'
@@ -1234,6 +1398,17 @@ function viewUni(id){
 }
 function makeDraft(uniName){
   const name=($("#draftName").value||"").trim()||"[your name]";
+  if(isGrad(profile)){
+    const deg=profile.level==="phd"?"PhD":"master's";
+    $("#draftText").value="Subject: Prospective "+deg+" student in "+profile.field+" — research fit inquiry\n\n"
+    +"Dear Professor [Last name],\n\n"
+    +"I am "+name+" from Nepal, preparing to apply for the "+deg+" in "+profile.field+" at "+uniName+". I read your recent work on [specific paper/topic — replace this] and it connects closely with my background"
+    +(profile.researchExp!=="none"?" ("+profile.researchExp+" research experience":"")
+    +(profile.skills?"; skills: "+profile.skills:"")+(profile.researchExp!=="none"?")":"")+".\n\n"
+    +"May I ask whether you expect to take new "+deg+" students for the coming intake, and whether funded RA positions are typically available in your lab? I understand funding decisions are made by the department — I am writing only to check research fit before applying.\n\n"
+    +"My CV is attached. Thank you for your time.\n\nBest regards,\n"+name;
+    return;
+  }
   $("#draftText").value="Namaste, I'm "+name+" from Nepal, planning to apply for a bachelor's in "+profile.field+" at "+uniName+".\n\n"
   +"I found your profile through the university / student association page and hoped I could ask two quick questions: how realistic is scholarship support for Nepali students there, and what is the Nepali student community like?\n\n"
   +"Any honest advice would mean a lot — especially anything you wish you had known before applying. Dhanyabad for your time!";
@@ -1492,6 +1667,10 @@ document.addEventListener("click",e=>{
 document.addEventListener("change",e=>{
   const el=e.target.closest("[data-change]");if(!el)return;
   if(el.dataset.change==="priority")applyPriority(el.value);
+  if(el.dataset.change==="level"){profile.level=el.value;
+    if(isGrad(profile)&&!GRAD_FIELDS.includes(profile.field))profile.field="Computer Science";
+    if(!isGrad(profile)&&!["Computer Science","Engineering","Business","Data Science / Math","Physical & Life Sciences","Health","Social Sciences","Humanities / Arts","Undecided"].includes(profile.field))profile.field="Computer Science";
+    saveProfile();render();}
   if(el.dataset.change==="sort"){listState.sort=el.value;render();}
 });
 document.addEventListener("input",e=>{

@@ -32,7 +32,13 @@ import sqlite3
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GROUPS = {"p_cs": [11], "p_eng": [14, 15], "p_bus": [52], "p_math": [27],
           "p_sci": [26, 40], "p_health": [51], "p_soc": [45, 42],
-          "p_hum": [23, 38, 39, 50, 54], "p_sport": [31]}
+          "p_hum": [23, 38, 39, 50, 54], "p_sport": [31],
+          # granular PCIP shares for the graduate field list
+          "p_ag": [1], "p_env": [3], "p_arch": [4], "p_comm": [9],
+          "p_edu": [13], "p_lang": [16], "p_legal": [22], "p_lib": [25],
+          "p_bio": [26], "p_inter": [30], "p_phil": [38], "p_phys": [40],
+          "p_psych": [42], "p_sec": [43], "p_pub": [44], "p_socsci": [45],
+          "p_arts": [50], "p_hist": [54]}
 EXTRA = {"religious_affil": "RELAFFIL", "pell_share": "PCTPELL",
          "roomboard_on": "ROOMBOARD_ON", "women_share": "UGDS_WOMEN",
          "instr_spend": "INEXPFTE",

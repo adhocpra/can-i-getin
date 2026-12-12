@@ -368,3 +368,7 @@ University search (header + homepage, all 2,701 schools, name/city/state, typo-t
 RA/GA: no public per-school assistantship counts (Scorecard lacks research-expenditure/RA-GA fields) → labelled proxy from CCBASIC, GRADS graduate enrollment (1,501/1,795 four-year = 84%) + grad share, HIGHDEG, INEXPFTE, PFTFAC. Outlook Strong 240 / Moderate 638 / Limited 917 among four-year; CCs and bachelor's-only schools can never be Strong. Quiz funding-need question (no/yes/must) weights fit (25/45) for Master's/PhD only; chip + keywords (ra/ga/ta/assistantship/stipend); card tag, profile section, compare row; SEO guide /masters-assistantships.html with R1/R2 table + how-to. PhD funded-norm and master's self-pay reality stated; never guarantees funding.
 
 Verdicts: ⭐ Excellent / ✅ Strong / 👍 Recommended / ⚠️ Possible with trade-offs / ❌ Not recommended, from fit + band + budget gap + priority; Reach capped at Recommended unless reputation-first. "Why it fits" top-3 strengths and "Watch out" top-3 profile-specific shortcomings on cards/profiles/swipe; verdict in search results + compare; shortlist verdict filter with honest empty state. Default-profile distribution across 1,474 gated schools: 6/80/536/705/147.
+
+
+## Addendum 8 — Graduate pathway redesign (Dec 12, 2026)
+Separate Master's/PhD window with funding/experience/research questions, expanded granular fields (PCIP), grad-weighted scoring, funding-soft budget gate for assistantship seekers, advisor outreach draft. Undergrad flow unchanged.
