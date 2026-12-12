@@ -3,7 +3,7 @@
 All figures are computed from the dataset; estimates use the same aid model
 as the app (IPEDS grant share x average x 0.55 international discount).
 Run: python3 pipeline/build_seo.py"""
-import json, html, os, statistics
+import json, html, os, statistics, math
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 WEB = os.path.join(ROOT, "web")
@@ -60,6 +60,7 @@ GUIDES = [
     ("texas-in-state-tuition-waiver.html", "Texas In-State Tuition Waiver"),
     ("no-car-universities.html", "Universities You Can Attend Without a Car"),
     ("community-college-transfer.html", "Community College → University Transfer"),
+    ("masters-assistantships.html", "Master's & PhD Assistantships (RA/TA/GA)"),
 ]
 
 def page(slug, title, desc, body, faqs):
@@ -293,6 +294,92 @@ open(os.path.join(WEB, "community-college-transfer.html"), "w").write(page(
     "community-college-transfer.html",
     "Community College to University Transfer (2+2) for International Students",
     "Honest 2+2 transfer guide: costs, transfer-out rates for 906 community colleges, credit and visa risks.",
+    body, faqs))
+
+
+# ---------- 6. Master's / PhD assistantships (RA/TA/GA) ----------
+def clamp01(x): return max(0.0, min(1.0, x))
+def assistantship_outlook(u):
+    """Mirror of assistantshipInfo() in web/index.html. Labeled proxy:
+    no public dataset counts RA/GA/TA positions per school."""
+    if u["kind"] == "cc": return 0.05, "Limited"
+    parts = []
+    res = {15:1,16:.85,17:.65,18:.55,19:.45,20:.35,21:.2,22:.15,23:.12,27:.6,25:.5,26:.4,24:.25}.get(u.get("ccbasic"))
+    if res is not None: parts.append((res,.34))
+    g = u.get("grad_enrollment")
+    if g is not None:
+        parts.append((clamp01((math.log10(g+1)-2)/2.6),.24))
+        tot = g + (u.get("undergrad_enrollment") or 0)
+        if tot > 0: parts.append((clamp01((g/tot)/.35),.14))
+    if u.get("highest_degree") is not None:
+        parts.append((.75 if u["highest_degree"]>=4 else .08,.12))
+    if u.get("instr_spend"):
+        parts.append((clamp01((u["instr_spend"]-5000)/22000),.08))
+    if u.get("ft_faculty_share") is not None:
+        parts.append((clamp01(u["ft_faculty_share"]),.08))
+    if not parts: return 0.3, "Limited"
+    score = sum(v*w for v,w in parts)/sum(w for _,w in parts)
+    if u.get("highest_degree") is not None and u["highest_degree"] < 4:
+        score = min(score,.25)
+    return score, ("Strong" if score>=.68 else "Moderate" if score>=.45 else "Limited")
+
+for u in UNI:
+    u["_assist"], u["_assist_tier"] = assistantship_outlook(u)
+from collections import Counter as _Counter
+_tiers = _Counter(u["_assist_tier"] for u in UNI)
+_r1 = sum(1 for u in UNI if u.get("ccbasic")==15)
+_r2 = sum(1 for u in UNI if u.get("ccbasic")==16)
+_grad_cov = sum(1 for u in UNI if u.get("grad_enrollment") is not None)
+pool = [u for u in UNI if u.get("ccbasic") in (15,16) and (u.get("grad_enrollment") or 0) >= 3000
+        and u["control"] != 3]
+pool.sort(key=lambda u: -u["_assist"])
+top = pool[:20]
+rows = [[uni_link(u), "R1" if u["ccbasic"]==15 else "R2",
+         f'{u["grad_enrollment"]:,}' if u.get("grad_enrollment") else "—",
+         pct(u["grad_enrollment"]/max(u["grad_enrollment"]+(u["undergrad_enrollment"] or 0),1)) if u.get("grad_enrollment") else "—",
+         u["_assist_tier"], money(u["_net"]), pct(u["intl_share"],1)] for u in top]
+body = f"""
+<h1>Master's &amp; PhD Assistantships in the US: RA, TA, and GA Explained Honestly</h1>
+<p class="lede">An assistantship can turn an unaffordable US degree into a funded one: tuition waiver plus a monthly stipend, in exchange for research or teaching work. It is also the most oversold promise in study-abroad marketing. Here is how it actually works, and where the odds are real.</p>
+{CTA}
+<h2>RA, TA, GA — what the letters mean</h2>
+<div class="card"><ul>
+<li><b>RA (Research Assistant):</b> you work in a professor's lab or project, paid from their research grants. Most common in STEM. This is why field matters: grant money concentrates in engineering, computer science, and the sciences.</li>
+<li><b>TA (Teaching Assistant):</b> you grade, run lab/discussion sections, and hold office hours for undergraduate courses. Departments with large undergraduate programs hire many TAs — including in humanities and social sciences.</li>
+<li><b>GA (Graduate Assistant):</b> the umbrella term, sometimes administrative or student-services roles.</li>
+</ul>
+<p>Typical packages combine a partial or full <b>tuition waiver</b> with a <b>stipend</b> for roughly 20 hours of work per week (the F-1 on-campus limit during term). Exact amounts vary enormously by university, department, and field — anyone quoting you a guaranteed figure before admission is guessing.</p></div>
+<h2>The honest odds: master's vs PhD</h2>
+<p><b>PhD:</b> at research universities, a funded offer (waiver + stipend, usually via RA/TA) is the norm, especially in STEM. An unfunded PhD offer is usually a polite no — think very carefully before self-funding a doctorate.</p>
+<p><b>Master's:</b> most master's students self-pay. Assistantships exist mainly at <b>R1</b> (doctoral, very high research activity) and <b>R2</b> (high research activity) universities, are department-level and competitive, and are often won <i>after</i> your first semester, once professors know your work. Plan your finances as if you will pay; treat an assistantship as a win, not a plan — unless you target research universities deliberately and apply early.</p>
+<h2>Where assistantships concentrate</h2>
+<p>No public dataset counts RA/GA/TA positions per university, so our tool estimates an <b>assistantship outlook</b> from research activity: Carnegie classification, graduate enrollment and share, graduate degrees offered, instructional spending, and full-time faculty share (College Scorecard). It is labelled an estimate everywhere, and it never guarantees funding. Of the {len(UNI):,} four-year universities in our dataset, {_r1} are R1 and {_r2} are R2; graduate enrollment is reported for {_grad_cov:,} of them. Outlook across all four-year schools: <b>{_tiers['Strong']} Strong · {_tiers['Moderate']} Moderate · {_tiers['Limited']} Limited</b>.</p>
+{table(rows, ["University","Research class","Graduate students","Grad share","RA/GA outlook (est.)","Est. net /yr (undergrad proxy)","International"])}
+<p class="small mut">Estimated net uses our undergraduate aid model as a rough university-level proxy — graduate tuition and funding differ by program. Confirm assistantship lines, waiver terms, and deadlines with the department, not the marketing page.</p>
+<h2>How students actually win assistantships</h2>
+<div class="card"><ol>
+<li><b>Target research universities</b> in your field — use the RA/GA filter in our shortlist (quiz: Master's/PhD + "Need RA/GA assistantship funding?").</li>
+<li><b>Email professors, specifically.</b> Read a recent paper, name the exact problem you want to work on, attach a one-page CV. Generic "Dear Professor, I want funding" emails are deleted.</li>
+<li><b>Mind the earlier deadline.</b> Funding consideration deadlines are often weeks before admission deadlines — December/January for fall intake is common.</li>
+<li><b>Ask the department directly:</b> How many RA/TA lines went to incoming master's students last year? Is the waiver full or partial? Is summer funding included? What GPA keeps it?</li>
+<li><b>Get it in writing.</b> Waiver, stipend, duration, and renewal terms belong in your offer letter before you pay a deposit or face a visa interview.</li>
+</ol></div>
+<div class="note"><b>Red flags:</b> anyone charging a fee to "arrange" an assistantship; a university promising funding before reviewing your application; an unfunded PhD presented as normal. Assistantships are employment decided by departments and professors — no agent can sell you one.</div>
+<p>In the quiz, choose <b>Master's</b> or <b>PhD</b>, answer the RA/GA funding question honestly, and every school gets an outlook estimate, a plain verdict for your profile, and "why it fits / watch out" notes — including when assistantship odds are the weak point.</p>
+{CTA}
+"""
+faqs = [
+ ("Can international master's students get RA/GA assistantships in the US?",
+  "Yes, mainly at R1/R2 research universities and more often in STEM fields where research grants fund RA roles. They are department-level and competitive; most master's students still self-pay, so plan finances without one and treat an assistantship as a win. Our tool estimates outlook from research activity and labels it an estimate."),
+ ("Are PhD programs in the US funded for international students?",
+  "At research universities, funded PhD offers with tuition waiver and stipend (usually via RA/TA assistantship) are the norm, especially in STEM. An unfunded PhD offer should be treated as a soft rejection in most cases."),
+ ("How do I apply for a research assistantship?",
+  "Apply to research universities in your field before funding deadlines, email professors whose recent work matches yours with a specific research interest and one-page CV, and ask the department how many assistantship lines go to incoming students. Get waiver and stipend terms in the offer letter in writing."),
+]
+open(os.path.join(WEB, "masters-assistantships.html"), "w").write(page(
+    "masters-assistantships.html",
+    "Master's & PhD Assistantships (RA/TA/GA) for International Students",
+    "Honest RA/TA/GA guide: where assistantships concentrate (R1/R2), master's vs PhD funding reality, and how students actually win them.",
     body, faqs))
 
 # ---------- sitemap + robots ----------

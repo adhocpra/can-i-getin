@@ -35,7 +35,11 @@ GROUPS = {"p_cs": [11], "p_eng": [14, 15], "p_bus": [52], "p_math": [27],
           "p_hum": [23, 38, 39, 50, 54], "p_sport": [31]}
 EXTRA = {"religious_affil": "RELAFFIL", "pell_share": "PCTPELL",
          "roomboard_on": "ROOMBOARD_ON", "women_share": "UGDS_WOMEN",
-         "instr_spend": "INEXPFTE"}
+         "instr_spend": "INEXPFTE",
+         # RA/GA assistantship proxy inputs (no public per-school
+         # assistantship counts exist; see assistantshipInfo in web app)
+         "grad_enrollment": "GRADS", "highest_degree": "HIGHDEG",
+         "ft_faculty_share": "PFTFAC"}
 BASE_COLS = ["unitid", "name", "city", "state", "website", "control",
              "locale", "admit_rate", "sat_total_25", "sat_total_75",
              "sat_avg", "act_25", "act_75", "act_mid",
@@ -117,7 +121,7 @@ def main():
             v = num(src.get(field))
             if g == "religious_affil":
                 rec.append(1 if v else 0)
-            elif g in ("pell_share", "women_share"):
+            elif g in ("pell_share", "women_share", "ft_faculty_share"):
                 rec.append(round(v, 3) if v is not None else None)
             else:
                 rec.append(int(v) if v is not None else None)
