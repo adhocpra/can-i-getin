@@ -325,3 +325,11 @@ When a student opens a university, one page answers everything about that school
 - **Honesty strip:** what data is missing for this school and how that lowers confidence, shown on the page, not hidden.
 
 Design rule: every number carries source + year + confidence. No number without provenance.
+
+## Addendum 2 (Dec 12, 2026): personalization, identity, swipe, transport — shipped v1.1
+
+- **Education level + stage + English test** in quiz; Master's/PhD labelled as undergraduate-data proxies with funding reality (PhD funded norm, master's self-pay); GRE/GMAT and English minimums marked honest gaps; stage drives an intake timeline sequence.
+- **Identity tags:** Carnegie R1/R2/etc from CCBASIC (99% coverage; 146 R1, 126 R2 in set); "known for" from PCIP program mix (100% coverage); Nepali-presence tagline only as labelled proxy; athletics/NCAA and industry partners are honest gaps with search links — never invented; sports/fitness program share shown as program strength.
+- **Field match:** chosen field's degree share feeds fit score with its own breakdown bar and weight slider.
+- **Swipe mode:** card stack, touch/buttons/keys, saved list (localStorage) feeding Compare, "It's a match 🎓" for high-fit Likely saves.
+- **🚇 Transport layer (highlighted differentiator):** quiz asks transport situation; locale/urbanicity (100% coverage) maps to Public-transit friendly / Bus-dependent / Car practically required, labelled an estimate, not a schedule. No-car profile penalises car-required schools in fit (verified: no-car top-10 locales shift to large cities vs car profile). Competitors ignore this; for a student without a car it decides daily life.

@@ -12,9 +12,13 @@ Every school on your shortlist answers the three questions students actually ask
 
 ## Features
 
-- Profile quiz: GPA (with Nepal board % conversion help), SAT/ACT optional, yearly budget, field, region, and your own fit weights
+- Profile quiz: degree level (Bachelor's/Master's/PhD/transfer), current stage with intake timeline, English test, **transport situation (no car / car / don't care)**, GPA (Nepal board % conversion help), SAT/ACT optional, yearly budget, field, region, and your own fit weights
 - Ranked shortlist of 1,181 real US universities, each card answering all three questions with confidence labels
 - University profile pages: required scores (SAT/ACT middle-50%), international student ratio, graduation/retention/earnings, your real chances with reasons, outreach helpers, and an honesty strip listing missing data
+- **Swipe mode — "It's a match 🎓":** card-stack shortlist, swipe right to save, left to skip; saved list feeds Compare
+- **University identity tags:** Carnegie class (R1/R2/Master's/Liberal Arts), "known for" from real program mix, field-strength match, international-community proxy tagline
+- **🚇 Getting-around layer (highlighted differentiator):** many international students have no car. Every school shows a public-transit indicator estimated from Scorecard locale data (large city → transit-friendly; rural → car practically required), and no-car students get car-required campuses penalised in fit score
+- Field selection now affects fit score via program-share data, explained in the breakdown
 - Compare up to 3 schools side by side
 - Cost calculator with USD/NPR and 4-year totals
 - Shareable links encoding your profile, built for WhatsApp sharing
