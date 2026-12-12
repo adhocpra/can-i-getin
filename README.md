@@ -95,3 +95,7 @@ Issues and pull requests welcome — especially data corrections with sources, a
 MIT — see [LICENSE](LICENSE).
 
 Built by [Pravat Adhikari](https://github.com/adhocpra).
+
+## Growth pass (Dec 12, 2026)
+
+Static SEO guides generated from the dataset by `pipeline/build_seo.py` (real figures, labelled estimates): Nepali students, cheapest universities, Texas in-state tuition waiver, no-car universities, community-college transfer — plus `sitemap.xml` and `robots.txt`. The shortlist can be shared as a downloadable PNG card (client-side canvas, top 5 matches) or via WhatsApp text with the top 3. Draft guide in `guides/`, honest outreach templates in `OUTREACH.md`.

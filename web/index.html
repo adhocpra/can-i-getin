@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-HjjHYLUXYgp/wtR+s0X9XjduqxqlGvCyw6mUZfNyNaY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-G7Ob+ayty925KCNrl+87l10l1nuJ7CcRt8uAXkdn4IU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
 <title>Can I Get In? — Honest US university shortlists for international students</title>
 <meta name="description" content="Free tool for first-time international students: Can I get in? How much scholarship? Is it my best fit? Honest bands and ranges from public US data.">
@@ -206,6 +206,7 @@ textarea.draft{min-height:180px;font-size:14.5px;line-height:1.55}
 <p><b>Honest numbers promise:</b> bands and ranges, never fake percentages. Every figure shows its source and confidence. Estimates are labelled estimates — always verify aid and deadlines on the university's own site before you apply or pay anything.</p>
 <p><b>Coverage:</b> Covers four-year colleges and universities for direct entry, plus community colleges listed separately under the transfer pathway — never mixed into the direct bachelor’s list.</p>
 <p><b>Built by <a href="https://github.com/adhocpra" target="_blank" rel="noopener">Pravat Adhikari</a></b> · <a href="https://github.com/adhocpra/can-i-getin" target="_blank" rel="noopener">Open source (MIT)</a> · <b>Contribute:</b> <a href="https://github.com/adhocpra/can-i-getin/issues" target="_blank" rel="noopener">report wrong data, suggest features, add scholarship rules, share your outcome</a> — built by a fellow traveler, improved by travelers.</p>
+<p><b>Guides:</b> <a href="/nepali-students.html">US universities for Nepali students</a> · <a href="/cheapest-universities-international-students.html">Cheapest universities for international students</a> · <a href="/texas-in-state-tuition-waiver.html">Texas in-state tuition waiver</a> · <a href="/no-car-universities.html">Universities without a car</a> · <a href="/community-college-transfer.html">Community college transfer</a></p>
 <p>Data: U.S. Dept. of Education College Scorecard (bulk release Nov 2026) and IPEDS Student Financial Aid 2022–23. Admit rates are overall rates; no public source breaks out international admit rates. A student assistant that filters by lived reality, not just rankings. Built for first-time international students, Nepal and South Asia first.</p>
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -890,7 +891,8 @@ function viewList(){
   +[["fit","Sort: best fit"],["net","Sort: lowest net cost"],["chance","Sort: best chance"],["reputation","Sort: reputation (proxy)"]].map(o=>'<option value="'+o[0]+'"'+(listState.sort===o[0]?' selected':'')+'>'+o[1]+'</option>').join("")
   +'</select>'
   +'<button class="pill" data-action="copy-share">🔗 Copy share link</button>'
-  +'<a class="pill" style="text-decoration:none;color:var(--ink)" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('My US university shortlist (honest chances + scholarship estimates): '+shareLink())+'">WhatsApp</a>'
+  +'<button class="pill" data-action="share-card">🖼 Share my shortlist (image)</button>'
+  +'<a class="pill" style="text-decoration:none;color:var(--ink)" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(shareText(picks))+'">WhatsApp</a>'
   +'</div>'
   +(picks.length?picks.map((s,i)=>uniCard(s,i+1)).join(""):emptyListHTML(all,counts))
   +(listState.show<30&&picks.length>=10?'<div style="text-align:center"><button class="btn ghost" data-action="show-more">Show top 30</button></div>':"")
@@ -910,6 +912,49 @@ function copyText(text,okMsg){
     navigator.clipboard.writeText(text).then(done).catch(fallback);
   else fallback();}
 function copyShare(){copyText(shareLink(),"Share link copied — send it to family on WhatsApp.");}
+function shareText(picks){
+  const top=(picks&&picks.length?picks:shortlist(profile,5)).slice(0,3);
+  const lines=top.map((s,i)=>(i+1)+". "+s.u.name+" ("+s.u.city+", "+s.u.state+") — "+s.c.band
+    +(s.a&&s.a.net!=null?", est. net "+fmt$(s.a.net)+"/yr":""));
+  return "My US university shortlist from Can I Get In? (honest chances + scholarship estimates):\n"
+    +lines.join("\n")+"\nBuild yours free: "+shareLink();}
+function downloadShareCard(){
+  const picks=shortlist(profile,5);
+  if(!picks.length){toast("No shortlist yet — adjust your profile first.");return;}
+  const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const x=cv.getContext("2d");
+  x.fillStyle="#faf7f1";x.fillRect(0,0,W,H);
+  x.fillStyle="#14663f";x.fillRect(0,0,W,190);
+  x.fillStyle="#fff";x.font="700 64px Georgia,serif";x.fillText("Can I Get In?",56,92);
+  x.font="30px sans-serif";x.fillStyle="#f3d9a4";
+  x.fillText("My US university shortlist — honest chances, real costs",56,148);
+  x.fillStyle="#5c6a62";x.font="28px sans-serif";
+  x.fillText("GPA "+(profile.gpa==null?"—":profile.gpa)+" · budget "+fmt$(profile.budget)+"/yr · "+profile.field,56,248);
+  let y=300;
+  picks.forEach((s,i)=>{
+    x.fillStyle="#fff";x.strokeStyle="#e4ddd0";x.lineWidth=2;
+    x.beginPath();x.roundRect(48,y,W-96,168,24);x.fill();x.stroke();
+    x.fillStyle="#b7791f";x.font="700 44px Georgia,serif";x.fillText(String(i+1),84,y+78);
+    x.fillStyle="#1c2420";x.font="700 36px sans-serif";
+    let name=s.u.name;while(x.measureText(name).width>W-260&&name.length>10)name=name.slice(0,-2);
+    if(name!==s.u.name)name=name.trim()+"…";
+    x.fillText(name,150,y+66);
+    x.fillStyle="#5c6a62";x.font="28px sans-serif";
+    x.fillText(s.u.city+", "+s.u.state+" · "+s.c.band+" · fit "+Math.round(s.f.score)
+      +(s.a&&s.a.net!=null?" · est. net "+fmt$(s.a.net)+"/yr":""),150,y+118);
+    y+=192;});
+  x.fillStyle="#1c2420";x.font="700 32px sans-serif";
+  x.fillText("Build yours free 👉 can-i-get-in.pages.dev",56,y+56);
+  x.fillStyle="#5c6a62";x.font="25px sans-serif";
+  x.fillText("Estimates from public US data. No commissions, no guarantees.",56,y+102);
+  const done=blob=>{
+    if(!blob){toast("Could not create the image on this browser.");return;}
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download="my-university-shortlist.png";document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+    toast("Shortlist image downloaded — share it on WhatsApp or Instagram.");};
+  if(cv.toBlob)cv.toBlob(done,"image/png");
+  else toast("Image download is not supported on this browser.");}
 function missingList(u){
   const m=[];
   if(!u.sat_total_25)m.push("SAT admitted range");
@@ -1273,6 +1318,7 @@ document.addEventListener("click",e=>{
     case "assist-clear":assistant={text:"",active:[]};render();break;
     case "band":listState.band=el.dataset.band;render();break;
     case "copy-share":copyShare();break;
+    case "share-card":downloadShareCard();break;
     case "show-more":listState.show=30;render();break;
     case "draft-generate":{const u=UNIS.find(x=>x.unitid===id);if(u)makeDraft(u.name);break;}
     case "draft-copy":copyDraft();break;
