@@ -87,6 +87,29 @@ textarea.draft{min-height:180px;font-size:14.5px;line-height:1.55}
 .swipebtns button{width:64px;height:64px;border-radius:50%;font-size:26px;border:2px solid var(--line);background:#fff;cursor:pointer}
 .swipebtns .yes{border-color:var(--ok);color:var(--ok)} .swipebtns .no{border-color:var(--red);color:var(--red)}
 .matchbanner{text-align:center;background:var(--grn);color:#fff;border-radius:16px;padding:18px;margin:14px 0;font-size:20px;font-weight:800}
+
+.story{max-width:720px;margin:0 auto}
+.story h2{font-size:clamp(24px,4.5vw,34px);line-height:1.2;margin:44px 0 12px}
+.story p{font-size:17px;margin:0 0 14px}
+.story p.big{font-size:19px}
+.story .kicker{font-size:12.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin:44px 0 -34px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:22px 0}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.fact .n{font-size:28px;font-weight:800;color:var(--grn2)}
+.fact p{font-size:14px;color:var(--mut);margin:4px 0 0}
+.reality{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.reality .card h3{margin:0 0 6px;font-size:17px;color:var(--grn2)}
+.reality .card p{font-size:14.5px;color:var(--mut);margin:0}
+.steps{counter-reset:step;margin:18px 0;padding:0;list-style:none}
+.steps li{counter-increment:step;display:flex;gap:14px;margin:0 0 16px;font-size:16.5px}
+.steps li::before{content:counter(step);flex:0 0 34px;height:34px;border-radius:50%;background:var(--grn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.steps b{color:var(--grn2)}
+.pull{border-left:4px solid var(--grn);background:#eef5f0;padding:16px 20px;border-radius:0 14px 14px 0;font-size:18px;margin:24px 0}
+.ctabox{text-align:center;background:var(--grn2);color:#fff;border-radius:20px;padding:34px 22px;margin:44px 0 10px}
+.ctabox h2{color:#fff;margin:0 0 8px}
+.ctabox p{color:#d8e8de;max-width:520px;margin:0 auto 20px}
+.ctabox .btn{background:var(--gold);color:#231600}
+.ctabox .btn.ghost{background:transparent;color:#fff;border-color:#fff}
 </style>
 </head>
 <body>
@@ -356,17 +379,67 @@ function uniCard(s,rank){
 function viewHome(){
   const picks=UNIS.length?shortlist(profile,3):[];
   return '<section class="hero"><h1>Can I get in?<br>How much scholarship?<br>Is it my best fit?</h1>'
-  +'<p class="lead">The three questions every first-time international student asks — answered for <b>'+UNIS.length.toLocaleString()+' US universities</b> with honest bands and ranges from public data. Built for students from Nepal and South Asia deciding with family, often without a counselor.</p>'
+  +'<p class="lead">The three questions every first-time international student asks. University rankings answer none of them. This free tool does — for <b>'+UNIS.length.toLocaleString()+' US universities</b>, with honest bands and ranges from public data, built Nepal-first.</p>'
   +'<a class="btn" href="#/quiz">Build my shortlist →</a> <a class="btn ghost" href="#/list">See a sample shortlist</a>'
-  +'<div class="trust"><span class="chip">Free, no signup</span><span class="chip">No commissions from universities</span><span class="chip">Data: College Scorecard + IPEDS</span><span class="chip">Costs in USD and NPR</span><span class="chip">🚇 No-car / public-transit scoring</span><span class="chip">💼 Campus-job + vibe estimates</span><span class="chip">🧭 Student assistant: lived-reality filters</span></div></section>'
+  +'<div class="trust"><span class="chip">Free, no signup</span><span class="chip">No commissions from universities</span><span class="chip">Data: College Scorecard + IPEDS</span><span class="chip">Costs in USD and NPR</span><span class="chip">🚇 No-car / public-transit scoring</span><span class="chip">💼 Campus-job + vibe estimates</span><span class="chip">🧭 Filters by lived reality, not just rankings</span></div></section>'
+
+  +'<div class="story">'
+  +'<p class="kicker">The problem</p>'
+  +'<h2>Choosing a university from Kathmandu is harder than it should be</h2>'
+  +'<p class="big">Picture it: you are in Grade 12, or a gap year, scrolling university pages at midnight while your family asks the only questions that matter. <i>Will they take me? What will it really cost? Will I be okay there?</i></p>'
+  +'<p>The answers you find are built for someone else. Rankings reward research money and reputation, not whether a student from Nepal can afford the place or get admitted. Cost calculators assume American federal aid that international students cannot receive, so the "net price" they show is a price you will never pay. Consultancies, some excellent and some not, may be paid commission by the very universities they recommend — and you rarely learn which ones.</p>'
+  +'<p>So students choose on a famous name and a sticker price. Then reality arrives: a "top 100" university in a freezing small town where a car is practically required and you do not have one. On-campus jobs so competitive that the income in your plan never materialises. A campus with almost no international students, no familiar food, nobody who understands homesickness in your language. None of that was in the ranking. All of it decides whether you thrive, transfer, or quietly give up.</p>'
+  +'<div class="facts">'
+  +'<div class="fact"><div class="n">24,890</div><p>Nepali students studied in the US in 2024/25 — the 6th-largest source country, up about 49% in a year. You are not alone in this decision.</p></div>'
+  +'<div class="fact"><div class="n">$400+</div><p>What application fees alone can cost across eight universities, before tests, transcripts, SEVIS, and the visa. Free and waivable applications exist — if you can find them.</p></div>'
+  +'<div class="fact"><div class="n">The visa</div><p>F-1 refusal rates for Nepali applicants have been reported as very high. A school and funding package that make sense on paper also have to make sense to an officer in a two-minute interview.</p></div>'
+  +'</div>'
+
+  +'<p class="kicker">Why lived reality matters</p>'
+  +'<h2>Daily life decides whether a good university is a good fit</h2>'
+  +'<p>Admission is one day. Living there is four years. The things below never appear in rankings, yet they shape your budget, your grades, and your mental health:</p>'
+  +'<div class="reality">'
+  +'<div class="card"><h3>🚇 Getting around</h3><p>Many international students have no car and cannot get one quickly. A transit-friendly city and a car-required rural campus are different lives — groceries, jobs, airport, hospital.</p></div>'
+  +'<div class="card"><h3>🌤️ Climate</h3><p>A student from the Terai landing in a Minnesota January faces months of deep cold. Some love it. Some should know before they sign.</p></div>'
+  +'<div class="card"><h3>💼 On-campus jobs</h3><p>F-1 students may work on campus up to 20 hours a week in term. At a small school those roles are few and contested; at a large university there are far more.</p></div>'
+  +'<div class="card"><h3>🧑‍🤝‍🧑 Community</h3><p>International and South Asian presence means familiar food, festivals, seniors who have done this before, and help in your first hard month.</p></div>'
+  +'<div class="card"><h3>🍛 Food and faith</h3><p>Vegetarian and halal options, a temple or mosque within reach, a diverse campus — small on a brochure, large in daily life.</p></div>'
+  +'<div class="card"><h3>🏠 Housing and cost of living</h3><p>The same tuition in a big city and a college town can mean very different rent, food, and transport costs over four years.</p></div>'
+  +'</div>'
+
+  +'<p class="kicker">What this app does</p>'
+  +'<h2>Honest answers, with the receipts</h2>'
+  +'<p>Can I Get In? is a student assistant that filters universities by lived reality, not just rankings. For every school it answers the three questions, in plain language:</p>'
   +'<div class="q3">'
-  +'<div class="card"><h3>🎯 Can I get in?</h3><p class="mut">Reach, Match, or Likely — from the school\'s admit rate and where your scores sit against admitted students. Never a fake percentage.</p></div>'
-  +'<div class="card"><h3>💰 How much scholarship?</h3><p class="mut">An aid range and estimated net cost per year, modelled for international students — not the federal-aid math that excludes you.</p></div>'
-  +'<div class="card"><h3>🧭 Is it my best fit?</h3><p class="mut">A transparent fit score — affordability, chance, outcomes, international community, size — that you re-weight to your family\'s priorities.</p></div></div>'
+  +'<div class="card"><h3>🎯 Can I get in?</h3><p class="mut"><b>Reach, Match, or Likely</b> — from the school\'s admit rate and where your GPA and scores sit against admitted students. Never a fake percentage like "73.4% chance."</p></div>'
+  +'<div class="card"><h3>💰 How much scholarship?</h3><p class="mut">An <b>aid range</b> and estimated net cost per year and over four years, in USD and NPR, modelled for international students — not federal-aid math that excludes you. Application-fee status shown too: free, waivable, fixed, or honestly unknown.</p></div>'
+  +'<div class="card"><h3>🧭 Is it my best fit?</h3><p class="mut">A <b>transparent fit score</b> — affordability, chance, outcomes, community, field strength, transport, campus life, jobs, climate — that you re-weight to your family\'s priorities. The ranking reshuffles in front of you.</p></div></div>'
+  +'<p>Then it helps you act: <b>swipe</b> through matches and save the ones that feel right, use <b>assistant filters</b> like "warm, no car needed, under $25k, lively," compare finalists side by side, run the full cost calculator, and draft a respectful outreach message to students and alumni — which you review and send yourself.</p>'
+  +'<div class="pull">Every number carries its source, its year, and a confidence label. Where data does not exist, the page says so. A gap admitted is worth more than a number invented.</div>'
+
+  +'<p class="kicker">How it works</p>'
+  +'<h2>Two minutes to a shortlist you can defend</h2>'
+  +'<ol class="steps">'
+  +'<li><span><b>Tell us about you.</b> Degree level, stage, grades, scores, budget, field, transport, climate — and what your family values most. Nothing is uploaded; it stays in your browser.</span></li>'
+  +'<li><span><b>Get your shortlist.</b> Schools ranked for you, each answering all three questions with reasons, not just scores.</span></li>'
+  +'<li><span><b>Swipe and save.</b> Right for yes, left for no. High-fit Likely schools earn an "It\'s a match."</span></li>'
+  +'<li><span><b>Compare the finalists.</b> Cost, chances, community, getting around, campus jobs — side by side, best in each row highlighted.</span></li>'
+  +'<li><span><b>Reach out.</b> Find public student and alumni channels and draft your first message. Real people beat brochures.</span></li>'
+  +'</ol>'
+
+  +'<p class="kicker">Our promise</p>'
+  +'<h2>No commissions. No guarantees. No invented numbers.</h2>'
+  +'<p>This tool is built on public data — the US Department of Education\'s College Scorecard and IPEDS — and it is <b>open source</b>, so anyone can check the math: <a href="https://github.com/adhocpra/can-i-getin" target="_blank" rel="noopener">github.com/adhocpra/can-i-getin</a>. We take no commission from universities, so no school can pay its way up your list. We offer no admission or visa guarantees, because nobody honest can. Estimates are labelled estimates, proxies are labelled proxies, and missing data is shown as missing.</p>'
+  +'<p>It will not replace a good counselor, a teacher who knows you, or your family\'s judgment. It gives you something to bring to those conversations: a shortlist with reasons, real costs, and the lived-reality questions worth asking before you pay anyone anything.</p>'
+  +'</div>'
+
   +'<h2>Sample shortlist</h2><p class="mut">For a student with GPA '+profile.gpa+', SAT '+(profile.sat||'—')+', budget '+fmt$(profile.budget)+'/yr. <a href="#/quiz">Make it yours →</a></p>'
   +picks.map((s,i)=>uniCard(s,i+1)).join("")
-  +'<div class="honesty"><b>Why bands, not percentages?</b> No public data source reports international admit rates or international aid directly. Anyone giving you an exact number is guessing. We show the range, the source, and how confident to be.</div>';
+  +'<div class="honesty"><b>Why bands, not percentages?</b> No public data source reports international admit rates or international aid directly. Anyone giving you an exact number is guessing. We show the range, the source, and how confident to be.</div>'
+  +'<div class="ctabox"><h2>Your three questions deserve honest answers.</h2><p>Build your profile in two minutes and see which universities actually fit your grades, your budget, and your life.</p>'
+  +'<a class="btn" href="#/quiz">Build my shortlist →</a> <a class="btn ghost" href="#/swipe">Try swipe mode 💚</a></div>';
 }
+
 function viewQuiz(){
   const p=profile,w=p.weights;
   const fields=["Computer Science","Engineering","Business","Data Science / Math","Physical & Life Sciences","Health","Social Sciences","Humanities / Arts","Undecided"];
