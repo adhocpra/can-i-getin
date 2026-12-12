@@ -1,0 +1,75 @@
+# Can I Get In?
+
+A free, honest university shortlist tool for first-time international students — built Nepal-first, useful across South Asia.
+
+Every school on your shortlist answers the three questions students actually ask:
+
+1. **Can I get in?** — Reach / Match / Likely bands with the exact reasons, never a fake percentage.
+2. **How much scholarship?** — Estimated aid range and net cost per year (and 4-year total) in USD and NPR.
+3. **Is it my best fit?** — A transparent fit score you can re-weight: affordability, admit chance, outcomes, location, and international community.
+
+**Live demo:** https://can-i-get-in.pages.dev
+
+## Features
+
+- Profile quiz: GPA (with Nepal board % conversion help), SAT/ACT optional, yearly budget, field, region, and your own fit weights
+- Ranked shortlist of 1,181 real US universities, each card answering all three questions with confidence labels
+- University profile pages: required scores (SAT/ACT middle-50%), international student ratio, graduation/retention/earnings, your real chances with reasons, outreach helpers, and an honesty strip listing missing data
+- Compare up to 3 schools side by side
+- Cost calculator with USD/NPR and 4-year totals
+- Shareable links encoding your profile, built for WhatsApp sharing
+- Mobile-first, no accounts, no tracking, works as a static site
+
+## Data sources and honesty
+
+Data comes from public US sources:
+
+- [College Scorecard](https://collegescorecard.ed.gov/) (US Department of Education)
+- [IPEDS](https://nces.ed.gov/ipeds/) student financial aid survey
+
+Public data has real gaps: there is no published international-specific admit rate or nonresident aid figure for most schools, and some fields (English-test minimums, deadlines, published rankings) are not in these datasets. Where a number is estimated, the app labels it as an estimate with a confidence level. Every figure carries its source. No number without provenance, and no fake precision.
+
+## Run locally
+
+The web app is static — no build step.
+
+```bash
+cd web
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+To rebuild the dataset from source:
+
+```bash
+cd pipeline
+python3 build_db.py   # downloads College Scorecard + IPEDS, builds universities.db
+python3 score.py      # scoring prototype on sample profiles
+```
+
+Raw downloads and the SQLite database are git-ignored; the exported `web/data.json` is what the site ships with.
+
+## Repo structure
+
+```
+web/          Static web app (index.html + data.json)
+pipeline/     Data pipeline: build_db.py (ingest), score.py (scoring prototype)
+PLAN.md       Product plan: niche, scoring strategy, roadmap
+SPEC.md       Build specification
+```
+
+## Roadmap
+
+- v1 (this): quiz, shortlist, profiles, compare, calculator, shareable links
+- v2: accounts and deadline tracking, AI profile sharpener, people-to-reach-out-to, master's programs (GRE/GMAT)
+- Never: essay writing, admission guarantees, commission-based placement
+
+## Contributing
+
+Issues and pull requests welcome — especially data corrections with sources, and outcome reports (where you applied, aid offered) that help calibrate estimates for the next student.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+Built by [Pravat Adhikari](https://github.com/adhocpra).

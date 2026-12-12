@@ -1,0 +1,574 @@
+[
+  {
+    "profile": {
+      "label": "Profile A \u2014 strong student, tight budget (Kathmandu)",
+      "gpa": 3.8,
+      "sat": 1420,
+      "act": null,
+      "budget_usd_per_year": 25000,
+      "field": "Computer Science",
+      "weights": {
+        "affordability": 40,
+        "chance": 20,
+        "outcomes": 25,
+        "community": 10,
+        "size": 5
+      }
+    },
+    "shortlist": [
+      {
+        "name": "Bridgewater College",
+        "city": "Bridgewater",
+        "state": "VA",
+        "control": "Private nonprofit",
+        "chance_band": "Likely",
+        "chance_basis": "overall admit rate 92%; your SAT 1420 vs admitted 1020-1360",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 33270,
+        "aid_range": [
+          9322,
+          33270
+        ],
+        "net_cost_est": 9962,
+        "aid_confidence": "medium",
+        "aid_note": "100% of first-time students get institutional grants averaging $31,390; international estimate discounted, treat as a range not a promise",
+        "fit_score": 82.2,
+        "fit_components": {
+          "affordability": 0.951,
+          "chance": 0.98,
+          "outcomes": 0.567,
+          "community": 0.693,
+          "size": 0.7
+        },
+        "intl_share_pct": 3.5,
+        "grad_rate_pct": 52
+      },
+      {
+        "name": "Trinity Christian College",
+        "city": "Palos Heights",
+        "state": "IL",
+        "control": "Private nonprofit",
+        "chance_band": "Likely",
+        "chance_basis": "overall admit rate 85%; your SAT 1420 vs admitted 1050-1320",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 34441,
+        "aid_range": [
+          7339,
+          29356
+        ],
+        "net_cost_est": 16093,
+        "aid_confidence": "medium",
+        "aid_note": "100% of first-time students get institutional grants averaging $24,711; international estimate discounted, treat as a range not a promise",
+        "fit_score": 81.1,
+        "fit_components": {
+          "affordability": 0.828,
+          "chance": 0.98,
+          "outcomes": 0.645,
+          "community": 0.877,
+          "size": 0.7
+        },
+        "intl_share_pct": 10.4,
+        "grad_rate_pct": 64
+      },
+      {
+        "name": "Brigham Young University",
+        "city": "Provo",
+        "state": "UT",
+        "control": "Private nonprofit",
+        "chance_band": "Likely",
+        "chance_basis": "overall admit rate 68%; your SAT 1420 vs admitted 1270-1460",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 21235,
+        "aid_range": [
+          469,
+          1879
+        ],
+        "net_cost_est": 20060,
+        "aid_confidence": "low",
+        "aid_note": "44% of first-time students get institutional grants averaging $4,854; international estimate discounted, treat as a range not a promise",
+        "fit_score": 81.1,
+        "fit_components": {
+          "affordability": 0.749,
+          "chance": 0.914,
+          "outcomes": 0.904,
+          "community": 0.675,
+          "size": 0.7
+        },
+        "intl_share_pct": 2.8,
+        "grad_rate_pct": 81
+      },
+      {
+        "name": "CUNY Bernard M Baruch College",
+        "city": "New York",
+        "state": "NY",
+        "control": "Public",
+        "chance_band": "Likely",
+        "chance_basis": "overall admit rate 48%; your SAT 1420 vs admitted 1100-1400",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 20262,
+        "aid_range": [
+          255,
+          1020
+        ],
+        "net_cost_est": 19624,
+        "aid_confidence": "medium",
+        "aid_note": "70% of first-time students get institutional grants averaging $1,227; international estimate discounted, treat as a range not a promise",
+        "fit_score": 80.7,
+        "fit_components": {
+          "affordability": 0.758,
+          "chance": 0.826,
+          "outcomes": 0.848,
+          "community": 0.768,
+          "size": 1.0
+        },
+        "intl_share_pct": 6.3,
+        "grad_rate_pct": 70
+      },
+      {
+        "name": "Wartburg College",
+        "city": "Waverly",
+        "state": "IA",
+        "control": "Private nonprofit",
+        "chance_band": "Likely",
+        "chance_basis": "overall admit rate 76%; your SAT 1420 vs admitted 930-1200",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 42796,
+        "aid_range": [
+          10003,
+          40015
+        ],
+        "net_cost_est": 17786,
+        "aid_confidence": "medium",
+        "aid_note": "97% of first-time students get institutional grants averaging $34,725; international estimate discounted, treat as a range not a promise",
+        "fit_score": 78.8,
+        "fit_components": {
+          "affordability": 0.794,
+          "chance": 0.98,
+          "outcomes": 0.66,
+          "community": 0.739,
+          "size": 0.7
+        },
+        "intl_share_pct": 5.2,
+        "grad_rate_pct": 68
+      },
+      {
+        "name": "CUNY Queens College",
+        "city": "Queens",
+        "state": "NY",
+        "control": "Public",
+        "chance_band": "Likely",
+        "chance_basis": "overall admit rate 64%; your SAT 1420 vs admitted 1010-1290",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 20864,
+        "aid_range": [
+          212,
+          849
+        ],
+        "net_cost_est": 20332,
+        "aid_confidence": "medium",
+        "aid_note": "62% of first-time students get institutional grants averaging $1,154; international estimate discounted, treat as a range not a promise",
+        "fit_score": 78.6,
+        "fit_components": {
+          "affordability": 0.743,
+          "chance": 0.98,
+          "outcomes": 0.66,
+          "community": 0.774,
+          "size": 1.0
+        },
+        "intl_share_pct": 6.5,
+        "grad_rate_pct": 53
+      },
+      {
+        "name": "Minot State University",
+        "city": "Minot",
+        "state": "ND",
+        "control": "Public",
+        "chance_band": "Likely",
+        "chance_basis": "overall admit rate 65%; your SAT 1420 vs admitted 930-1140",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 19059,
+        "aid_range": [
+          805,
+          3220
+        ],
+        "net_cost_est": 17046,
+        "aid_confidence": "medium",
+        "aid_note": "85% of first-time students get institutional grants averaging $3,189; international estimate discounted, treat as a range not a promise",
+        "fit_score": 78.6,
+        "fit_components": {
+          "affordability": 0.809,
+          "chance": 0.98,
+          "outcomes": 0.508,
+          "community": 0.897,
+          "size": 1.0
+        },
+        "intl_share_pct": 11.2,
+        "grad_rate_pct": 45
+      },
+      {
+        "name": "Youngstown State University",
+        "city": "Youngstown",
+        "state": "OH",
+        "control": "Public",
+        "chance_band": "Likely",
+        "chance_basis": "overall admit rate 84%; your SAT 1420 vs admitted 1010-1230",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 19822,
+        "aid_range": [
+          1308,
+          5233
+        ],
+        "net_cost_est": 16551,
+        "aid_confidence": "medium",
+        "aid_note": "82% of first-time students get institutional grants averaging $5,372; international estimate discounted, treat as a range not a promise",
+        "fit_score": 78.0,
+        "fit_components": {
+          "affordability": 0.819,
+          "chance": 0.98,
+          "outcomes": 0.461,
+          "community": 0.908,
+          "size": 1.0
+        },
+        "intl_share_pct": 11.5,
+        "grad_rate_pct": 53
+      },
+      {
+        "name": "College of the Ozarks",
+        "city": "Point Lookout",
+        "state": "MO",
+        "control": "Private nonprofit",
+        "chance_band": "Match",
+        "chance_basis": "overall admit rate 12%; your SAT 1420 vs admitted 1050-1220",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 35102,
+        "aid_range": [
+          5013,
+          20054
+        ],
+        "net_cost_est": 22567,
+        "aid_confidence": "medium",
+        "aid_note": "100% of first-time students get institutional grants averaging $16,881; international estimate discounted, treat as a range not a promise",
+        "fit_score": 60.6,
+        "fit_components": {
+          "affordability": 0.699,
+          "chance": 0.489,
+          "outcomes": 0.518,
+          "community": 0.644,
+          "size": 0.7
+        },
+        "intl_share_pct": 1.7,
+        "grad_rate_pct": 63
+      },
+      {
+        "name": "The Cooper Union for the Advancement of Science and Art",
+        "city": "New York",
+        "state": "NY",
+        "control": "Private nonprofit",
+        "chance_band": "Reach",
+        "chance_basis": "overall admit rate 21%; your SAT 1420 vs admitted 1295-1501",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 64164,
+        "aid_range": [
+          8201,
+          32804
+        ],
+        "net_cost_est": 43661,
+        "aid_confidence": "medium",
+        "aid_note": "100% of first-time students get institutional grants averaging $37,278; international estimate discounted, treat as a range not a promise",
+        "fit_score": 53.0,
+        "fit_components": {
+          "affordability": 0.277,
+          "chance": 0.375,
+          "outcomes": 0.881,
+          "community": 0.891,
+          "size": 0.7
+        },
+        "intl_share_pct": 10.9,
+        "grad_rate_pct": 82
+      }
+    ]
+  },
+  {
+    "profile": {
+      "label": "Profile B \u2014 average scores, mid budget (Pokhara)",
+      "gpa": 3.2,
+      "sat": 1180,
+      "act": null,
+      "budget_usd_per_year": 35000,
+      "field": "Business",
+      "weights": null
+    },
+    "shortlist": [
+      {
+        "name": "Youngstown State University",
+        "city": "Youngstown",
+        "state": "OH",
+        "control": "Public",
+        "chance_band": "Likely",
+        "chance_basis": "overall admit rate 84%; your SAT 1180 vs admitted 1010-1230",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 19822,
+        "aid_range": [
+          969,
+          3876
+        ],
+        "net_cost_est": 17399,
+        "aid_confidence": "medium",
+        "aid_note": "82% of first-time students get institutional grants averaging $5,372; international estimate discounted, treat as a range not a promise",
+        "fit_score": 84.2,
+        "fit_components": {
+          "affordability": 0.901,
+          "chance": 0.974,
+          "outcomes": 0.461,
+          "community": 0.908,
+          "size": 1.0
+        },
+        "intl_share_pct": 11.5,
+        "grad_rate_pct": 53
+      },
+      {
+        "name": "Minot State University",
+        "city": "Minot",
+        "state": "ND",
+        "control": "Public",
+        "chance_band": "Likely",
+        "chance_basis": "overall admit rate 65%; your SAT 1180 vs admitted 930-1140",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 19059,
+        "aid_range": [
+          805,
+          3220
+        ],
+        "net_cost_est": 17046,
+        "aid_confidence": "medium",
+        "aid_note": "85% of first-time students get institutional grants averaging $3,189; international estimate discounted, treat as a range not a promise",
+        "fit_score": 83.3,
+        "fit_components": {
+          "affordability": 0.906,
+          "chance": 0.899,
+          "outcomes": 0.508,
+          "community": 0.897,
+          "size": 1.0
+        },
+        "intl_share_pct": 11.2,
+        "grad_rate_pct": 45
+      },
+      {
+        "name": "Saint Cloud State University",
+        "city": "Saint Cloud",
+        "state": "MN",
+        "control": "Public",
+        "chance_band": "Likely",
+        "chance_basis": "overall admit rate 95%; your SAT 1180 vs admitted 1025-1260",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 24841,
+        "aid_range": [
+          382,
+          1528
+        ],
+        "net_cost_est": 23885,
+        "aid_confidence": "low",
+        "aid_note": "52% of first-time students get institutional grants averaging $3,340; international estimate discounted, treat as a range not a promise",
+        "fit_score": 83.2,
+        "fit_components": {
+          "affordability": 0.809,
+          "chance": 0.98,
+          "outcomes": 0.536,
+          "community": 0.97,
+          "size": 1.0
+        },
+        "intl_share_pct": 13.9,
+        "grad_rate_pct": 44
+      },
+      {
+        "name": "Holy Family University",
+        "city": "Philadelphia",
+        "state": "PA",
+        "control": "Private nonprofit",
+        "chance_band": "Likely",
+        "chance_basis": "overall admit rate 71%; your SAT 1180 vs admitted 910-1150",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 42222,
+        "aid_range": [
+          6070,
+          24281
+        ],
+        "net_cost_est": 27046,
+        "aid_confidence": "medium",
+        "aid_note": "100% of first-time students get institutional grants averaging $20,439; international estimate discounted, treat as a range not a promise",
+        "fit_score": 82.5,
+        "fit_components": {
+          "affordability": 0.764,
+          "chance": 0.96,
+          "outcomes": 0.753,
+          "community": 0.665,
+          "size": 1.0
+        },
+        "intl_share_pct": 2.4,
+        "grad_rate_pct": 67
+      },
+      {
+        "name": "Colorado State University Global",
+        "city": "Denver",
+        "state": "CO",
+        "control": "Public",
+        "chance_band": "Likely",
+        "chance_basis": "overall admit rate 98%; no test-score comparison available",
+        "chance_confidence": "low",
+        "sticker_cost": 24046,
+        "aid_range": [
+          57,
+          231
+        ],
+        "net_cost_est": 23901,
+        "aid_confidence": "low",
+        "aid_note": "6% of first-time students get institutional grants averaging $4,390; international estimate discounted, treat as a range not a promise",
+        "fit_score": 81.8,
+        "fit_components": {
+          "affordability": 0.809,
+          "chance": 0.97,
+          "outcomes": 0.632,
+          "community": 0.661,
+          "size": 1.0
+        },
+        "intl_share_pct": 2.3,
+        "grad_rate_pct": 26
+      },
+      {
+        "name": "Lasell University",
+        "city": "Newton",
+        "state": "MA",
+        "control": "Private nonprofit",
+        "chance_band": "Likely",
+        "chance_basis": "overall admit rate 81%; your SAT 1180 vs admitted 1030-1158",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 44041,
+        "aid_range": [
+          9254,
+          37018
+        ],
+        "net_cost_est": 20904,
+        "aid_confidence": "medium",
+        "aid_note": "100% of first-time students get institutional grants averaging $31,160; international estimate discounted, treat as a range not a promise",
+        "fit_score": 81.6,
+        "fit_components": {
+          "affordability": 0.851,
+          "chance": 0.98,
+          "outcomes": 0.68,
+          "community": 0.676,
+          "size": 0.7
+        },
+        "intl_share_pct": 2.9,
+        "grad_rate_pct": 64
+      },
+      {
+        "name": "McNeese State University",
+        "city": "Lake Charles",
+        "state": "LA",
+        "control": "Public",
+        "chance_band": "Likely",
+        "chance_basis": "overall admit rate 78%; your SAT 1180 vs admitted 940-1198",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 22910,
+        "aid_range": [
+          403,
+          1615
+        ],
+        "net_cost_est": 21900,
+        "aid_confidence": "low",
+        "aid_note": "40% of first-time students get institutional grants averaging $4,590; international estimate discounted, treat as a range not a promise",
+        "fit_score": 81.1,
+        "fit_components": {
+          "affordability": 0.837,
+          "chance": 0.98,
+          "outcomes": 0.466,
+          "community": 0.797,
+          "size": 1.0
+        },
+        "intl_share_pct": 7.4,
+        "grad_rate_pct": 47
+      },
+      {
+        "name": "Southern Illinois University Edwardsville",
+        "city": "Edwardsville",
+        "state": "IL",
+        "control": "Public",
+        "chance_band": "Likely",
+        "chance_basis": "overall admit rate 98%; your SAT 1180 vs admitted 950-1190",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 27314,
+        "aid_range": [
+          876,
+          3507
+        ],
+        "net_cost_est": 25121,
+        "aid_confidence": "medium",
+        "aid_note": "84% of first-time students get institutional grants averaging $4,745; international estimate discounted, treat as a range not a promise",
+        "fit_score": 81.0,
+        "fit_components": {
+          "affordability": 0.791,
+          "chance": 0.98,
+          "outcomes": 0.595,
+          "community": 0.695,
+          "size": 1.0
+        },
+        "intl_share_pct": 3.6,
+        "grad_rate_pct": 56
+      },
+      {
+        "name": "CUNY Brooklyn College",
+        "city": "Brooklyn",
+        "state": "NY",
+        "control": "Public",
+        "chance_band": "Match",
+        "chance_basis": "overall admit rate 58%; your SAT 1180 vs admitted 950-1340",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 20467,
+        "aid_range": [
+          210,
+          842
+        ],
+        "net_cost_est": 19940,
+        "aid_confidence": "medium",
+        "aid_note": "74% of first-time students get institutional grants averaging $1,293; international estimate discounted, treat as a range not a promise",
+        "fit_score": 75.8,
+        "fit_components": {
+          "affordability": 0.865,
+          "chance": 0.634,
+          "outcomes": 0.643,
+          "community": 0.682,
+          "size": 1.0
+        },
+        "intl_share_pct": 3.1,
+        "grad_rate_pct": 53
+      },
+      {
+        "name": "CUNY Bernard M Baruch College",
+        "city": "New York",
+        "state": "NY",
+        "control": "Public",
+        "chance_band": "Reach",
+        "chance_basis": "overall admit rate 48%; your SAT 1180 vs admitted 1100-1400",
+        "chance_confidence": "medium-high",
+        "sticker_cost": 20262,
+        "aid_range": [
+          188,
+          755
+        ],
+        "net_cost_est": 19789,
+        "aid_confidence": "medium",
+        "aid_note": "70% of first-time students get institutional grants averaging $1,227; international estimate discounted, treat as a range not a promise",
+        "fit_score": 74.2,
+        "fit_components": {
+          "affordability": 0.867,
+          "chance": 0.37,
+          "outcomes": 0.848,
+          "community": 0.768,
+          "size": 1.0
+        },
+        "intl_share_pct": 6.3,
+        "grad_rate_pct": 70
+      }
+    ]
+  }
+]

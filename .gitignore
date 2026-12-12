@@ -1,0 +1,21 @@
+# Raw bulk downloads (re-fetchable via pipeline/build_db.py)
+pipeline/data/raw/
+*.zip
+
+# Local database build artifact
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Logs
+*.log
