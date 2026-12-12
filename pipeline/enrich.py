@@ -17,7 +17,8 @@ with open(ROOT/"pipeline/data/raw/Most-Recent-Cohorts-Institution.csv", newline=
         raw[int(r['UNITID'])]=r
 d=json.load(open(ROOT/"web/data.json"))
 cols=d['meta']['cols']
-new=['ccbasic']+list(GROUPS.keys())
+EXTRA={'religious_affil':'RELAFFIL','pell_share':'PCTPELL','roomboard_on':'ROOMBOARD_ON','women_share':'UGDS_WOMEN','instr_spend':'INEXPFTE'}
+new=['ccbasic']+list(GROUPS.keys())+list(EXTRA.keys())
 for c in new:
     if c not in cols: cols.append(c)
 idx={c:i for i,c in enumerate(cols)}
@@ -32,6 +33,14 @@ for row in d['rows']:
         vals=[v for v in vals if v is not None]
         row[idx[g]]=round(sum(vals),3) if vals else None
         if vals: cov[g]+=1
+for row in d['rows']:
+    r=raw.get(row[0],{})
+    for g,src in EXTRA.items():
+        v=num(r.get(src))
+        if g=='religious_affil': row[idx[g]]=1 if v else 0
+        elif g in ('pell_share','women_share'): row[idx[g]]=round(v,3) if v is not None else None
+        else: row[idx[g]]=int(v) if v is not None else None
+        if row[idx[g]] is not None: cov[g]+=1
 d['meta']['cols']=cols
 d['meta']['source']='College Scorecard bulk release 2026-11-02 (incl. CCBASIC Carnegie class + PCIP program mix); IPEDS SFA 2022-23 grant aid'
 json.dump(d, open(ROOT/"web/data.json","w"), separators=(',',':'))

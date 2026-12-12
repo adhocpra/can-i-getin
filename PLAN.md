@@ -337,3 +337,9 @@ Design rule: every number carries source + year + confidence. No number without 
 ## Addendum 3 (Dec 12, 2026): campus-life layer — shipped
 
 On-campus job difficulty (size-derived estimate: competitive <2,500 undergrads, moderate, moderate–many, many roles ≥15,000; high international share flagged as more competition) and campus vibe (quiet small community / calm / lively college town / big-city buzz from enrollment + locale + international share + retention). Quiz: vibe preference + needs campus-job income; both feed fit score with breakdown bars. Never actual job counts. Highlighted alongside transport as differentiators competitors ignore.
+
+## Addendum 4 (Dec 12, 2026): student-assistant lived-reality filters + application fees — shipped
+
+Positioning: **a student assistant that filters by lived reality, not just rankings.** Climate tag + warm-only preference; diverse-campus proxy for food/faith (halal/temple/mosque proximity unverifiable — labelled); religious-affiliation flag from RELAFFIL (393/1,181 affiliated); housing band from room & board (96% coverage); safety = locale note + Clery link only; STEM/OPT 36-month note by field, co-op gap; application friction gaps labelled; international-support proxy (intl share + intl graduation). Assistant bar: keyword parsing + chips (warm, transit, lively, quiet, diverse, jobs, public/private, secular, STEM, under-$25k, support, free-fee) — rules, not fake AI. Verified parse of "only warm places, no car needed, under $25k, lively" → 9 matches.
+
+Application fees: curated subset of 11 schools in `pipeline/fee-data.json`, each with source URL + year (official: Colby/Grinnell/Denison free, Minot State $35, South Dakota State $25 waivable in Oct–Nov free period; secondary-sourced free/waivable: Bates, Davidson, Oberlin, Reed, Clark, Berea). All other schools: "Fee not in dataset — check admissions page." Saved page totals known fees, unknowns separate.

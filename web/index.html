@@ -98,7 +98,7 @@ textarea.draft{min-height:180px;font-size:14.5px;line-height:1.55}
 <main id="app"><div class="loading">Loading university data…</div></main>
 <footer><div class="in">
 <p><b>Honest numbers promise:</b> bands and ranges, never fake percentages. Every figure shows its source and confidence. Estimates are labelled estimates — always verify aid and deadlines on the university's own site before you apply or pay anything.</p>
-<p>Data: U.S. Dept. of Education College Scorecard (bulk release Nov 2026) and IPEDS Student Financial Aid 2022–23. Admit rates are overall rates; no public source breaks out international admit rates. Built for first-time international students, Nepal and South Asia first.</p>
+<p>Data: U.S. Dept. of Education College Scorecard (bulk release Nov 2026) and IPEDS Student Financial Aid 2022–23. Admit rates are overall rates; no public source breaks out international admit rates. A student assistant that filters by lived reality, not just rankings. Built for first-time international students, Nepal and South Asia first.</p>
 </div></footer>
 <div class="toast" id="toast"></div>
 <script>
@@ -113,7 +113,7 @@ const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
 const ACT_TO_SAT={36:1590,35:1540,34:1500,33:1460,32:1430,31:1400,30:1370,29:1340,28:1310,27:1280,26:1240,25:1210,24:1180,23:1140,22:1110,21:1080,20:1040,19:1010,18:970,17:930,16:890,15:850};
 let UNIS=[],META=null;
-const DEFAULT_PROFILE={gpa:3.6,sat:1300,act:null,budget:28000,field:"Computer Science",region:"any",level:"bachelor",stage:"grade12",englishTest:"none",englishScore:"",transport:"nocar",vibePref:"any",needsJob:"no",weights:{affordability:35,chance:25,outcomes:20,community:10,size:10,field:20,transport:15,campus:10,jobs:10}};
+const DEFAULT_PROFILE={gpa:3.6,sat:1300,act:null,budget:28000,field:"Computer Science",region:"any",level:"bachelor",stage:"grade12",englishTest:"none",englishScore:"",transport:"nocar",vibePref:"any",needsJob:"no",climatePref:"any",weights:{affordability:35,chance:25,outcomes:20,community:10,size:10,field:20,transport:15,campus:10,jobs:10,climate:10}};
 let profile=loadProfile();
 function loadProfile(){
   try{const m=location.hash.match(/[?&]p=([A-Za-z0-9+/=_-]+)/);
@@ -186,9 +186,43 @@ function vibeInfo(u){
   const label=lively>=.8?"🎉 Campus life: big-city buzz":lively>=.55?"🎉 Campus life: lively college town":lively>=.35?"🌿 Campus life: calm, community feel":"🌿 Campus life: quiet small community";
   const why="Estimate from enrollment ("+(n?n.toLocaleString():"—")+" undergrads), locale, international share"+(u.retention_rate?", retention":"")+".";
   return{score:lively,label,why};}
+const CLIMATE={harsh:["MN","WI","MI","ND","SD","ME","VT","NH","MT","WY","AK","IA","NE","ID"],
+ cold:["NY","MA","CT","RI","NJ","PA","OH","IN","IL","MO","KS","CO","UT","WA"],
+ mild:["CA","AZ","FL","TX","HI","NV","NM","GA","SC","AL","LA","MS","OR","NC","AR","OK","TN","KY","VA","MD","DE","DC","WV"]};
+function climateInfo(u){
+  if(CLIMATE.harsh.includes(u.state))return{score:.1,label:"❄️ Harsh winters",why:"General climate for "+u.state+" — long, very cold winters. Budget for winter clothing and heating-season life."};
+  if(CLIMATE.cold.includes(u.state))return{score:.45,label:"🧥 Cold winters",why:"General climate for "+u.state+" — real winter, snow likely."};
+  if(CLIMATE.mild.includes(u.state))return{score:1,label:"☀️ Mild / warm climate",why:"General climate for "+u.state+" — winters are gentle by US standards."};
+  return{score:.7,label:"🌤️ Moderate climate",why:"General climate for "+u.state+"."};}
+function diverseInfo(u){
+  const score=clamp(((u.intl_share||0)*2+(u.asian_share||0)+(u.pell_share||0)*.5)/.6);
+  return{score,label:score>=.6?"🌏 Diverse campus (proxy)":score>=.35?"🌏 Some diversity (proxy)":"🌏 Less diverse (proxy)",
+   why:"Proxy from international share "+pct(u.intl_share,1)+", Asian share "+pct(u.asian_share,1)+", Pell (low-income) share "+pct(u.pell_share)+". Halal/vegetarian food and temple/mosque proximity cannot be verified from data — check student associations."};}
+function housingInfo(u){
+  const rb=u.roomboard_on;
+  const band=rb==null?"cost not reported":rb<9000?"lower-cost housing area":rb<13000?"mid-cost housing area":"high-cost housing area";
+  return{label:"🏠 "+band,why:(rb?"On-campus room & board "+fmt$(rb)+"/yr (Scorecard). ":"")+"Dorm-required rules for first-years are not in our data — check the housing page. Off-campus costs vary street by street."};}
+function supportInfo(u){
+  const parts=[];if(u.intl_share!=null)parts.push(clamp(u.intl_share/.12));
+  if(u.grad_rate_intl!=null)parts.push(clamp(u.grad_rate_intl));
+  const score=parts.length?parts.reduce((a,b)=>a+b,0)/parts.length:.4;
+  return{score,label:score>=.65?"🧭 Strong international support (proxy)":score>=.4?"🧭 Moderate international support (proxy)":"🧭 Thin international support (proxy)",
+   why:"Proxy from international share"+(u.grad_rate_intl!=null?" and international graduation rate "+pct(u.grad_rate_intl):"")+". ESL/bridge programs are not in our data — ask the international office."};}
+const STEM_FIELDS=["Computer Science","Engineering","Data Science / Math","Physical & Life Sciences","Health"];
+function feeInfo(u){
+  if(u.fee_status==="free")return{label:"🆓 Application: FREE",known:0,free:true,why:"Curated fee data ("+u.fee_source+"). Verify on admissions page before applying."};
+  if(u.fee_status==="waivable")return{label:"🆓 Application: waivable"+(u.fee_amount?" (normally $"+u.fee_amount+")":""),known:0,free:true,why:"Curated fee data ("+u.fee_source+"). Waiver route/timing matters — verify."};
+  if(u.fee_status==="fixed")return{label:"🧾 Application fee: $"+u.fee_amount,known:u.fee_amount,free:false,why:"Curated fee data ("+u.fee_source+")."};
+  return{label:"🧾 Fee not in dataset",known:null,free:false,why:"Check the admissions page — we never invent fee amounts."};}
 function tagsHTML(p,u){
   const t=[];const tr=transitInfo(u);
   if(tr)t.push('<span class="tag '+(tr.score>=.55?'':'gold')+'" title="Estimate from Scorecard locale/urbanicity data — not a transit schedule. '+tr.why+'">'+tr.label+'</span>');
+  const fe=feeInfo(u);
+  t.push('<span class="tag '+(fe.free?'':'gold')+'" title="'+fe.why+'">'+fe.label+'</span>');
+  const cl=climateInfo(u);
+  t.push('<span class="tag" title="'+cl.why+' General climate only, not a forecast.">'+cl.label+'</span>');
+  const dv=diverseInfo(u);if(dv.score>=.6)t.push('<span class="tag" title="'+dv.why+'">'+dv.label+'</span>');
+  if(u.religious_affil)t.push('<span class="tag gold" title="Scorecard RELAFFIL: institution reports a religious affiliation. Check what that means for daily life, chapel requirements, and food.">⛪ Religious affiliation</span>');
   const jb=jobInfo(u),vb=vibeInfo(u);
   t.push('<span class="tag" title="Estimate from university size — not actual job counts. '+jb.why+'">'+jb.label+'</span>');
   t.push('<span class="tag" title="'+vb.why+'">'+vb.label+'</span>');
@@ -258,7 +292,8 @@ function fit(p,u,cscore,a){
   const vb=vibeInfo(u);
   const campus=p.vibePref==="lively"?vb.score:p.vibePref==="quiet"?1-vb.score:.7;
   const jobs=p.needsJob==="yes"?jobInfo(u).score:.7;
-  const comp={affordability:afford,chance:cscore,outcomes,community,size,field,transport,campus,jobs};
+  const climate=p.climatePref==="warm"?climateInfo(u).score:p.climatePref==="cold-ok"?.85:.7;
+  const comp={affordability:afford,chance:cscore,outcomes,community,size,field,transport,campus,jobs,climate};
   const tw=Object.values(w).reduce((x,y)=>x+y,0);
   const score=Object.keys(w).reduce((s,k)=>s+comp[k]*w[k],0)/tw*100;
   return{score,comp};
@@ -291,7 +326,7 @@ const controlName=c=>({1:"Public",2:"Private nonprofit",3:"Private for-profit"}[
 const localeName=l=>({11:"Large city",12:"Midsize city",13:"Small city",21:"Large suburb",22:"Midsize suburb",23:"Small suburb",31:"Fringe town",32:"Distant town",33:"Remote town",41:"Fringe rural",42:"Distant rural",43:"Remote rural"}[l]||"");
 /* ---------- shared bits ---------- */
 function fitBars(f){
-  const labels={affordability:"Affordability",chance:"Admit chance",outcomes:"Outcomes",community:"Intl community",size:"Size",field:"Field strength",transport:"Getting around",campus:"Campus life fit",jobs:"Campus-job access"};
+  const labels={affordability:"Affordability",chance:"Admit chance",outcomes:"Outcomes",community:"Intl community",size:"Size",field:"Field strength",transport:"Getting around",campus:"Campus life fit",jobs:"Campus-job access",climate:"Climate comfort"};
   return Object.keys(labels).map(k=>
     '<div class="comp"><span>'+labels[k]+'</span><div class="bar"><i style="width:'+Math.round(f.comp[k]*100)+'%"></i></div><span>'+Math.round(f.comp[k]*100)+'</span></div>').join("");
 }
@@ -323,7 +358,7 @@ function viewHome(){
   return '<section class="hero"><h1>Can I get in?<br>How much scholarship?<br>Is it my best fit?</h1>'
   +'<p class="lead">The three questions every first-time international student asks — answered for <b>'+UNIS.length.toLocaleString()+' US universities</b> with honest bands and ranges from public data. Built for students from Nepal and South Asia deciding with family, often without a counselor.</p>'
   +'<a class="btn" href="#/quiz">Build my shortlist →</a> <a class="btn ghost" href="#/list">See a sample shortlist</a>'
-  +'<div class="trust"><span class="chip">Free, no signup</span><span class="chip">No commissions from universities</span><span class="chip">Data: College Scorecard + IPEDS</span><span class="chip">Costs in USD and NPR</span><span class="chip">🚇 No-car / public-transit scoring</span><span class="chip">💼 Campus-job + vibe estimates</span></div></section>'
+  +'<div class="trust"><span class="chip">Free, no signup</span><span class="chip">No commissions from universities</span><span class="chip">Data: College Scorecard + IPEDS</span><span class="chip">Costs in USD and NPR</span><span class="chip">🚇 No-car / public-transit scoring</span><span class="chip">💼 Campus-job + vibe estimates</span><span class="chip">🧭 Student assistant: lived-reality filters</span></div></section>'
   +'<div class="q3">'
   +'<div class="card"><h3>🎯 Can I get in?</h3><p class="mut">Reach, Match, or Likely — from the school\'s admit rate and where your scores sit against admitted students. Never a fake percentage.</p></div>'
   +'<div class="card"><h3>💰 How much scholarship?</h3><p class="mut">An aid range and estimated net cost per year, modelled for international students — not the federal-aid math that excludes you.</p></div>'
@@ -363,6 +398,10 @@ function viewQuiz(){
   +[["no","No / nice to have"],["yes","Yes — it matters for my budget"]]
     .map(o=>'<option value="'+o[0]+'"'+(o[0]===p.needsJob?' selected':'')+'>'+o[1]+'</option>').join("")
   +'</select><div class="hint">F-1 students can work on campus up to 20 hrs/week in term. Bigger universities usually have far more roles — estimated from size, never claimed as job counts.</div></div></div>'
+  +'<div class="row"><div><label class="f">🌤️ Climate comfort</label><select name="climatePref">'
+  +[["any","Any climate"],["warm","Warm / mild only"],["cold-ok","Cold is fine"]]
+    .map(o=>'<option value="'+o[0]+'"'+(o[0]===p.climatePref?' selected':'')+'>'+o[1]+'</option>').join("")
+  +'</select><div class="hint">General state climate. Harsh-winter schools are penalised if you pick warm-only.</div></div><div></div></div>'
   +'<div class="row">'
   +'<div><label class="f">GPA (4.0 scale)</label><input name="gpa" type="number" step="0.01" min="0" max="4" value="'+p.gpa+'">'
   +'<div class="hint">Nepal boards: roughly, 90%+ ≈ 3.9 · 80–89% ≈ 3.6 · 70–79% ≈ 3.3 · 60–69% ≈ 3.0. Universities convert transcripts their own way — this is a guide.</div></div>'
@@ -377,7 +416,7 @@ function viewQuiz(){
   +[["any","Anywhere in the US"],["northeast","Northeast"],["south","South (incl. Texas)"],["midwest","Midwest"],["west","West (incl. California)"]]
     .map(r=>'<option value="'+r[0]+'"'+(r[0]===p.region?' selected':'')+'>'+r[1]+'</option>').join("")+'</select></div></div>'
   +'<h3 style="margin:22px 0 2px">What matters most to your family?</h3><p class="hint">Drag to re-weight your fit score. The shortlist reshuffles instantly.</p>'
-  +[["affordability","Affordability"],["chance","Getting admitted"],["outcomes","Graduation + earnings"],["community","International community"],["size","School size"],["field","Strength in my field"],["transport","Getting around (transit)"],["campus","Campus life fit"],["jobs","Campus-job access"]]
+  +[["affordability","Affordability"],["chance","Getting admitted"],["outcomes","Graduation + earnings"],["community","International community"],["size","School size"],["field","Strength in my field"],["transport","Getting around (transit)"],["campus","Campus life fit"],["jobs","Campus-job access"],["climate","Climate comfort"]]
     .map(x=>'<label class="f">'+x[1]+' <span class="mut" id="wv-'+x[0]+'">('+w[x[0]]+')</span></label>'
       +'<input type="range" min="0" max="60" name="w-'+x[0]+'" value="'+w[x[0]]+'" oninput="document.getElementById(\'wv-'+x[0]+'\').textContent=\'(\'+this.value+\')\'">').join("")
   +'<div class="actions"><button class="btn" type="submit">See my shortlist →</button></div></form>';
@@ -390,15 +429,50 @@ function bindQuiz(){
     profile.budget=Math.max(5000,parseFloat(f.budget.value)||28000);
     profile.sat=f.sat.value?parseInt(f.sat.value):null;
     profile.act=f.act.value?parseInt(f.act.value):null;
-    profile.field=f.field.value;profile.region=f.region.value;profile.level=f.level.value;profile.stage=f.stage.value;profile.englishTest=f.englishTest.value;profile.englishScore=f.englishScore.value.trim();profile.transport=f.transport.value;profile.vibePref=f.vibePref.value;profile.needsJob=f.needsJob.value;
+    profile.field=f.field.value;profile.region=f.region.value;profile.level=f.level.value;profile.stage=f.stage.value;profile.englishTest=f.englishTest.value;profile.englishScore=f.englishScore.value.trim();profile.transport=f.transport.value;profile.vibePref=f.vibePref.value;profile.needsJob=f.needsJob.value;profile.climatePref=f.climatePref.value;
     for(const k of Object.keys(profile.weights))profile.weights[k]=parseInt(f["w-"+k].value);
     saveProfile();location.hash="#/list";});
 }
 let listState={band:"all",sort:"fit",show:10};
+let assistant={text:"",active:[]};
+const ASSIST_CHIPS=[["warm","☀️ Warm only"],["transit","🚇 No car needed"],["lively","🎉 Lively"],["quiet","🌿 Quiet"],["diverse","🌏 Diverse"],["jobs","💼 Campus jobs"],["public","🏛 Public"],["private","🎓 Private"],["secular","No religious affiliation"],["stem","🔬 STEM-strong"],["under25","💰 Net under $25k"],["support","🧭 Intl support"],["freefee","🆓 Free/waivable application"]];
+function parseAssistant(text){
+  const t=" "+text.toLowerCase()+" ",out=new Set(assistant.active);
+  const rules=[["warm",/warm|mild|no snow|sunny|hot/],["transit",/no car|transit|bus|train|walk/],
+   ["lively",/lively|buzz|party|social|fun/],["quiet",/quiet|calm|peaceful|small town/],
+   ["diverse",/diverse|international|nepali|asian|halal|vegetarian|temple|mosque/],
+   ["jobs",/job|work|income|earn/],["public",/\bpublic\b/],["private",/\bprivate\b/],
+   ["secular",/secular|no religious|non-religious/],["stem",/stem|opt|cpt/],
+   ["support",/support|international office|esl/],["freefee",/free application|no fee|fee waiver|waivable/]];
+  for(const[k,re]of rules)if(re.test(t))out.add(k);
+  const m=t.match(/under\s*\$?(\d+)\s*k/);if(m&&+m[1]<=25)out.add("under25");
+  return[...out];}
+function assistFilter(s){
+  for(const k of assistant.active){
+    const u=s.u;
+    if(k==="warm"&&climateInfo(u).score<1)return false;
+    if(k==="transit"&&(!transitInfo(u)||transitInfo(u).score<.55))return false;
+    if(k==="lively"&&vibeInfo(u).score<.55)return false;
+    if(k==="quiet"&&vibeInfo(u).score>=.55)return false;
+    if(k==="diverse"&&diverseInfo(u).score<.5)return false;
+    if(k==="jobs"&&jobInfo(u).score<.75)return false;
+    if(k==="public"&&u.control!==1)return false;
+    if(k==="private"&&u.control!==2)return false;
+    if(k==="secular"&&u.religious_affil)return false;
+    if(k==="stem"&&((u.p_cs||0)+(u.p_eng||0)+(u.p_math||0)+(u.p_sci||0))<.15)return false;
+    if(k==="under25"&&s.a.net>=25000)return false;
+    if(k==="support"&&supportInfo(u).score<.6)return false;
+    if(k==="freefee"&&!feeInfo(u).free)return false;
+  }return true;}
+function toggleAssist(k){const i=assistant.active.indexOf(k);
+  if(i>=0)assistant.active.splice(i,1);else assistant.active.push(k);render();}
+function applyAssistantText(){assistant.text=$("#assistText").value;
+  assistant.active=parseAssistant(assistant.text);render();}
 function viewList(){
   const all=scoreAll(profile);
   let picks=shortlist(profile,Math.max(listState.show,10));
   if(listState.band!=="all")picks=all.filter(s=>s.c.band===listState.band).slice(0,listState.show);
+  if(assistant.active.length)picks=all.filter(assistFilter).filter(s=>listState.band==="all"||s.c.band===listState.band).slice(0,Math.max(listState.show,10));
   if(listState.sort==="net")picks=[...picks].sort((a,b)=>a.a.net-b.a.net);
   if(listState.sort==="chance")picks=[...picks].sort((a,b)=>b.c.score-a.c.score);
   const counts={Reach:0,Match:0,Likely:0};all.forEach(s=>counts[s.c.band]++);
@@ -409,6 +483,12 @@ function viewList(){
   +(profile.englishTest!=="none"?'<br><span class="small">English: '+profile.englishTest.toUpperCase()+' '+esc(profile.englishScore||"")+' — verify each school minimum (not in dataset).</span>':'<br><span class="small">English test not taken yet — book IELTS/TOEFL/Duolingo early; most schools require one.</span>')
   +'</div><div class="toolbar"><a class="btn" href="#/swipe">💚 Swipe mode — it\'s a match</a><a class="btn ghost" href="#/saved">Saved ('+savedSet.length+')</a></div>'
   +'<p class="small mut">'+all.length.toLocaleString()+' universities pass your budget gate ('+counts.Likely+' Likely · '+counts.Match+' Match · '+counts.Reach+' Reach). Top picks below guarantee a mix of bands.</p>'
+  +'<div class="card" style="margin:14px 0"><b>🧭 Student assistant</b> <span class="mut small">Filter by lived reality, not just rankings. Type it or tap chips — simple keyword rules, no fake AI.</span>'
+  +'<div style="display:flex;gap:8px;margin:10px 0"><input id="assistText" placeholder="e.g. only warm places, no car needed, under $25k, lively" value="'+esc(assistant.text)+'" onkeydown="if(event.key===\'Enter\')applyAssistantText()">'
+  +'<button class="btn small" onclick="applyAssistantText()">Apply</button></div>'
+  +'<div class="toolbar" style="margin:0">'+ASSIST_CHIPS.map(c=>'<button class="pill'+(assistant.active.includes(c[0])?' on':'')+'" onclick="toggleAssist(\''+c[0]+'\')">'+c[1]+'</button>').join("")
+  +(assistant.active.length?'<button class="pill" onclick="assistant={text:\'\',active:[]};render()">✕ Clear</button>':'')
+  +'</div>'+(assistant.active.length?'<p class="small mut">Showing schools matching: <b>'+assistant.active.join(", ")+'</b></p>':'')+'</div>'
   +'<div class="toolbar">'
   +["all","Likely","Match","Reach"].map(b=>'<button class="pill'+(listState.band===b?' on':'')+'" onclick="listState.band=\''+b+'\';render()">'+(b==="all"?"All bands":b)+'</button>').join("")
   +'<select onchange="listState.sort=this.value;render()">'
@@ -505,6 +585,18 @@ function viewUni(id){
   +row("Industry partners / co-op","Not in public bulk data — we do not invent partner names. Check the careers page: <a target=\'_blank\' rel=\'noopener\' href=\'https://www.google.com/search?q='+q+'+career+services+internships+co-op\'>search</a>","honest gap")
   +row("Athletics / NCAA division","Not in our dataset — no invented divisions. <a target=\'_blank\' rel=\'noopener\' href=\'https://www.google.com/search?q='+q+'+athletics+NCAA+division\'>Check athletics</a>"+(u.p_sport>=.08?". Sports/fitness programs are "+pct(u.p_sport)+" of degrees here (program strength, not team division).":""),"honest gap")
   +'</table></div></div>'
+  +'<div class="card" style="margin-top:14px"><h3 style="margin-top:0">Lived reality — student assistant checks</h3><table>'
+  +row("Weather",climateInfo(u).label+" — "+climateInfo(u).why,"general climate")
+  +row("Food & faith",diverseInfo(u).label+" — "+diverseInfo(u).why,"proxy")
+  +row("Religious affiliation",u.religious_affil?"Yes — institution reports a religious affiliation (Scorecard RELAFFIL). Ask about chapel, conduct rules, and food options.":"None reported","Scorecard")
+  +row("Housing reality",housingInfo(u).label+" — "+housingInfo(u).why,"Scorecard")
+  +row("Safety context","No invented crime stats. Locale: "+(localeName(u.locale)||"—")+". Read the official Clery report: <a target='_blank' rel='noopener' href='https://www.google.com/search?q="+q+"+Clery+annual+security+report'>search</a>","honest gap")
+  +row("Work & OPT reality",(STEM_FIELDS.includes(profile.field)?esc(profile.field)+" is typically STEM-designated → up to 36 months OPT (12 + 24 STEM extension) if the specific program CIP qualifies — verify with the school.":"Your field may not be STEM-designated → standard 12 months OPT. Verify program CIP with the school.")+" CPT/co-op presence is not in our data — ask the international office.","general rule + gap")
+  +row("Application fee","<b>"+feeInfo(u).label+"</b> — "+feeInfo(u).why+(feeInfo(u).known==null?' <a target="_blank" rel="noopener" href="https://www.google.com/search?q='+q+'+application+fee+international">Check admissions page</a>':""),"curated subset")
+  +row("Application friction","Test-optional status, application fee, and rolling vs fixed deadlines are not in our dataset — check the admissions page before assuming.","honest gap")
+  +row("Support system",supportInfo(u).label+" — "+supportInfo(u).why,"proxy")
+  +row("Resources per student",u.instr_spend?"Instructional spending "+fmt$(u.instr_spend)+" per student":"—","Scorecard")
+  +'</table></div>'
   +'<div class="card" style="margin-top:14px"><h3 style="margin-top:0">Money, in full</h3>'
   +'<div class="kv"><span>Sticker cost / yr (tuition + living, international)</span><b>'+fmt$(u.intl_sticker_cost)+' · '+fmtNPR(u.intl_sticker_cost)+'</b></div>'
   +'<div class="kv"><span>Out-of-state tuition + fees</span><b>'+fmt$(u.tuition_out_state)+'</b></div>'
@@ -563,6 +655,10 @@ function viewCompare(){
   +line("Getting around",r=>transitInfo(r.u)?transitInfo(r.u).label:"—")
   +line("On-campus jobs (est.)",r=>jobInfo(r.u).label)
   +line("Campus life (est.)",r=>vibeInfo(r.u).label)
+  +line("Climate",r=>climateInfo(r.u).label)
+  +line("Diversity (proxy)",r=>diverseInfo(r.u).label)
+  +line("Religious affiliation",r=>r.u.religious_affil?"Yes":"None reported")
+  +line("Application fee",r=>feeInfo(r.u).label)
   +'</table></div>'
   +'<p class="small mut">Estimates as labelled on each profile. Verify aid on the university site.</p>';
 }
@@ -648,7 +744,13 @@ function viewSaved(){
   const rows=savedSet.map(id=>{const u=UNIS.find(x=>x.unitid===id);if(!u)return null;
     const c=chance(profile,u),a=aid(profile,u),f=fit(profile,u,c.score,a);return{u,c,a,f}}).filter(Boolean)
     .sort((x,y)=>y.f.score-x.f.score);
+  const knownFees=rows.filter(r=>feeInfo(r.u).known!=null);
+  const unknownFees=rows.length-knownFees.length;
+  const feeTotal=knownFees.reduce((a,r)=>a+feeInfo(r.u).known,0);
   return '<h2 class="page">Saved schools ('+rows.length+')</h2><p class="mut">Your matches, best fit first. Add up to 3 to Compare.</p>'
+  +'<div class="honesty"><b>Total application cost estimate: $'+feeTotal+'</b> for '+knownFees.length+' saved school(s) with known fees'
+  +(unknownFees?' · '+unknownFees+' school(s) fee unknown (not in dataset — check each admissions page; typical US fees run $25–$90 but we do not guess yours)':'')
+  +'. Free/waivable schools count as $0.</div>'
   +rows.map((s,i)=>uniCard(s,i+1).replace('</article>',
     '<div class="actions"><button class="btn small ghost" onclick="savedSet=savedSet.filter(x=>x!=='+s.u.unitid+');saveSaved();render()">Remove from saved</button></div></article>')).join("")
   +'<div class="toolbar"><a class="btn" href="#/compare">Compare saved →</a><a class="btn ghost" href="#/swipe">Keep swiping</a></div>';

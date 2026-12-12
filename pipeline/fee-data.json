@@ -1,0 +1,17 @@
+{
+  "note": "Curated application-fee subset only. Every entry has a source URL and year checked. Schools not listed = fee not in dataset; never invent amounts.",
+  "checked": "2026-12-12",
+  "entries": [
+    {"unitid":161086,"name":"Colby College","status":"free","amount":0,"year":2026,"source_type":"official","source_url":"https://www.colby.edu/wp-content/uploads/2025/11/2025-26-Course-Catalogue-for-web.pdf","note":"Catalogue: 'There is no fee to apply for admission.'"},
+    {"unitid":153384,"name":"Grinnell College","status":"free","amount":0,"year":2026,"source_type":"official","source_url":"https://www.grinnell.edu/admission/apply/international","note":"International applicants page: 'We don't charge an application fee so applying to Grinnell is free!'"},
+    {"unitid":202523,"name":"Denison University","status":"free","amount":0,"year":2026,"source_type":"official","source_url":"https://denison.edu/campus/admission/international-applicants","note":"'No fee to apply for admission.' CSS Profile not accepted for internationals; own finances form free."},
+    {"unitid":200253,"name":"Minot State University","status":"fixed","amount":35,"year":2026,"source_type":"official","source_url":"https://catalog.minotstateu.edu/undergraduate/admissions/internationalstudentadmissionrequirements/","note":"$35 non-refundable application fee for international students."},
+    {"unitid":219356,"name":"South Dakota State University","status":"waivable","amount":25,"year":2026,"source_type":"official","source_url":"https://www.sdstate.edu/admissions/international-first-time-undergraduate-admissions","note":"$25 fee listed; South Dakota public universities run a free-application period each Oct-Nov (SD Board of Regents), so timing can make it free."},
+    {"unitid":160977,"name":"Bates College","status":"free","amount":0,"year":2026,"source_type":"secondary","source_url":"https://degreestep.com/guides/universities-with-no-application-fee/","note":"Listed as free for any student to apply; verify on admissions page."},
+    {"unitid":198385,"name":"Davidson College","status":"free","amount":0,"year":2026,"source_type":"secondary","source_url":"https://degreestep.com/guides/universities-with-no-application-fee/","note":"Listed as no application fee for non-US citizens; verify on admissions page."},
+    {"unitid":204501,"name":"Oberlin College","status":"free","amount":0,"year":2026,"source_type":"secondary","source_url":"https://degreestep.com/guides/universities-with-no-application-fee/","note":"Listed as no fee for College of Arts and Sciences; verify on admissions page."},
+    {"unitid":209922,"name":"Reed College","status":"waivable","amount":0,"year":2026,"source_type":"secondary","source_url":"https://degreestep.com/guides/universities-with-no-application-fee/","note":"Listed as application fees waived; verify on admissions page."},
+    {"unitid":165334,"name":"Clark University","status":"free","amount":0,"year":2026,"source_type":"secondary","source_url":"https://degreestep.com/guides/universities-with-no-application-fee/","note":"Listed as no application fee for international applicants; verify on admissions page."},
+    {"unitid":156295,"name":"Berea College","status":"free","amount":0,"year":2026,"source_type":"secondary","source_url":"https://degreestep.com/guides/universities-with-no-application-fee/","note":"Listed as free application; note admitted internationals pay a $2,200 deposit (official Berea page) — application itself free per listing; verify."}
+  ]
+}

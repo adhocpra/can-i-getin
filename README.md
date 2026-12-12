@@ -1,6 +1,6 @@
 # Can I Get In?
 
-A free, honest university shortlist tool for first-time international students — built Nepal-first, useful across South Asia.
+A student assistant that filters by lived reality, not just rankings — a free, honest university shortlist tool for first-time international students — built Nepal-first, useful across South Asia.
 
 Every school on your shortlist answers the three questions students actually ask:
 
@@ -20,6 +20,8 @@ Every school on your shortlist answers the three questions students actually ask
 - **🚇 Getting-around layer (highlighted differentiator):** many international students have no car. Every school shows a public-transit indicator estimated from Scorecard locale data (large city → transit-friendly; rural → car practically required), and no-car students get car-required campuses penalised in fit score
 - Field selection now affects fit score via program-share data, explained in the breakdown
 - **💼 Campus-life layer (highlighted differentiator, with transport):** on-campus job difficulty estimated from university size (competitive / moderate / many roles — never claimed job counts) and campus vibe (quiet small community → big-city buzz) from enrollment, locale, international share, and retention. Quiz asks vibe preference and whether campus-job income matters; fit score adjusts with explained breakdown bars
+- **🧭 Student assistant filter bar:** type "only warm places, no car needed, under $25k, lively" or tap chips — simple keyword rules (no fake AI) over lived-reality indicators: climate comfort, diverse-campus proxy (food/faith cannot be verified from data — labelled), religious-affiliation flag, housing-cost band, safety context with Clery-report links (no invented crime stats), STEM/OPT reality, international-support proxy
+- **🆓 Application-fee layer:** curated, sourced subset (free / waivable / fixed $X with source + year in `pipeline/fee-data.json`); every other school honestly labelled "Fee not in dataset". Free/waivable filter chip; Saved page totals known application costs with unknowns counted separately. Never an invented fee
 - Compare up to 3 schools side by side
 - Cost calculator with USD/NPR and 4-year totals
 - Shareable links encoding your profile, built for WhatsApp sharing
