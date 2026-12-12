@@ -108,6 +108,19 @@ textarea.draft{min-height:180px;font-size:14.5px;line-height:1.55}
 .tag{background:var(--grn-soft);color:var(--grn2);border:1px solid #cfe0d4;border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:600}
 .tag.gold{background:var(--gold-soft);color:#7c5206;border-color:#ecd9ac}
 .tag.blue{background:var(--blue-soft);color:#274b73;border-color:#cfdeee}
+.lenses{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.lens{border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;background:#fff;font-size:14px}
+.lens b{font-size:17px;color:var(--grn2)}
+.lens.emph{border-color:var(--gold);background:var(--gold-soft);box-shadow:var(--shadow)}
+.lens .lab{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+@media(max-width:560px){.lenses{grid-template-columns:1fr}}
+.warn{border-left:4px solid var(--red);background:#fbeae4;padding:11px 15px;border-radius:0 12px 12px 0;margin:10px 0;font-size:14px}
+.priogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0}
+.priogrid label{border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;cursor:pointer;background:#fff;font-size:14.5px}
+.priogrid label:has(input:checked){border-color:var(--gold);background:var(--gold-soft)}
+.priogrid input{width:auto;margin-right:7px;accent-color:var(--grn)}
+.qual{border:1.5px solid #bcd8c6;background:var(--grn-soft);border-radius:14px;padding:11px 15px;margin:10px 0;font-size:14px}
+.qual b{color:var(--grn2)}
 .swipewrap{max-width:560px;margin:auto}
 .swipecard{touch-action:pan-y;cursor:grab;user-select:none;transition:transform .18s ease,opacity .18s ease;
  position:relative;box-shadow:var(--shadow-lg);border-radius:22px}
@@ -158,7 +171,7 @@ textarea.draft{min-height:180px;font-size:14.5px;line-height:1.55}
 <footer><div class="in">
 <p><b>Honest numbers promise:</b> bands and ranges, never fake percentages. Every figure shows its source and confidence. Estimates are labelled estimates — always verify aid and deadlines on the university's own site before you apply or pay anything.</p>
 <p><b>Coverage:</b> Covers four-year colleges and universities for direct entry, plus community colleges listed separately under the transfer pathway — never mixed into the direct bachelor’s list.</p>
-<p><b>Built by <a href="https://github.com/adhocpra" target="_blank" rel="noopener">Pravat Adhikari</a></b> · <a href="https://github.com/adhocpra/can-i-getin" target="_blank" rel="noopener">Open source (MIT)</a></p>
+<p><b>Built by <a href="https://github.com/adhocpra" target="_blank" rel="noopener">Pravat Adhikari</a></b> · <a href="https://github.com/adhocpra/can-i-getin" target="_blank" rel="noopener">Open source (MIT)</a> · <b>Contribute:</b> <a href="https://github.com/adhocpra/can-i-getin/issues" target="_blank" rel="noopener">report wrong data, suggest features, add scholarship rules, share your outcome</a> — built by a fellow traveler, improved by travelers.</p>
 <p>Data: U.S. Dept. of Education College Scorecard (bulk release Nov 2026) and IPEDS Student Financial Aid 2022–23. Admit rates are overall rates; no public source breaks out international admit rates. A student assistant that filters by lived reality, not just rankings. Built for first-time international students, Nepal and South Asia first.</p>
 </div></footer>
 <div class="toast" id="toast"></div>
@@ -177,7 +190,12 @@ let UNIS=[],META=null;
 const uniCount=()=>UNIS.filter(u=>u.kind!=="cc").length;
 const ccCount=()=>UNIS.filter(u=>u.kind==="cc").length;
 const medianUniNet=()=>{const v=UNIS.filter(u=>u.kind!=="cc"&&u.intl_sticker_cost).map(u=>u.intl_sticker_cost).sort((a,b)=>a-b);return v.length?v[Math.floor(v.length/2)]:30000};
-const DEFAULT_PROFILE={gpa:3.6,sat:1300,act:null,budget:28000,field:"Computer Science",region:"any",level:"bachelor",stage:"grade12",englishTest:"none",englishScore:"",transport:"nocar",vibePref:"any",needsJob:"no",climatePref:"any",weights:{affordability:35,chance:25,outcomes:20,community:10,size:10,field:20,transport:15,campus:10,jobs:10,climate:10}};
+const PRIORITY_WEIGHTS={
+ money:{affordability:60,chance:30,outcomes:15,community:10,size:15,field:20,transport:15,campus:10,jobs:10,climate:10,reputation:5},
+ reputation:{affordability:10,chance:20,outcomes:35,community:10,size:10,field:20,transport:10,campus:10,jobs:5,climate:5,reputation:60},
+ balanced:{affordability:35,chance:25,outcomes:20,community:10,size:10,field:20,transport:15,campus:10,jobs:10,climate:10,reputation:15}};
+const PRIORITY_LABEL={money:"💰 Money first — lowest net cost",reputation:"🏆 Ranking & reputation first",balanced:"⚖️ Balanced — money and reputation"};
+const DEFAULT_PROFILE={gpa:3.6,sat:1300,act:null,budget:28000,field:"Computer Science",region:"any",level:"bachelor",stage:"grade12",englishTest:"none",englishScore:"",transport:"nocar",vibePref:"any",needsJob:"no",climatePref:"any",priority:"balanced",weights:Object.assign({},PRIORITY_WEIGHTS.balanced)};
 let profile=loadProfile();
 function loadProfile(){
   try{const m=location.hash.match(/[?&]p=([A-Za-z0-9+/=_-]+)/);
@@ -278,6 +296,112 @@ function feeInfo(u){
   if(u.fee_status==="waivable")return{label:"🆓 Application: waivable"+(u.fee_amount?" (normally $"+u.fee_amount+")":""),known:0,free:true,why:"Curated fee data ("+u.fee_source+"). Waiver route/timing matters — verify."};
   if(u.fee_status==="fixed")return{label:"🧾 Application fee: $"+u.fee_amount,known:u.fee_amount,free:false,why:"Curated fee data ("+u.fee_source+")."};
   return{label:"🧾 Fee not in dataset",known:null,free:false,why:"Check the admissions page — we never invent fee amounts."};}
+/* Selectivity & reputation proxy — public data only, NOT an official ranking */
+function reputationInfo(u){
+  if(u.kind==="cc")return{score:.25,tier:"Community college",label:"🏫 Community college · transfer pathway",conf:"medium",
+    why:"Selectivity/reputation proxy is not meaningful for open-admission community colleges; judge by transfer-out rate and cost instead. Proxy from public data, not an official ranking."};
+  const parts=[];const notes=[];
+  if(u.admit_rate!=null){parts.push([clamp((.85-u.admit_rate)/.82),.35]);notes.push("admit rate "+pct(u.admit_rate,1));}
+  const sat=u.sat_avg||((u.sat_total_25&&u.sat_total_75)?(u.sat_total_25+u.sat_total_75)/2:null);
+  if(sat){parts.push([clamp((sat-1000)/550),.20]);notes.push("admitted SAT ~"+Math.round(sat));}
+  if(u.grad_rate_150!=null){parts.push([clamp((u.grad_rate_150-.35)/.60),.20]);notes.push("graduation "+pct(u.grad_rate_150));}
+  if(u.median_earnings_10yr){parts.push([clamp((u.median_earnings_10yr-35000)/75000),.15]);notes.push("earnings "+fmt$(u.median_earnings_10yr));}
+  const res={15:1,16:.85,17:.7,18:.55,19:.45,20:.35,21:.5,22:.35,27:.6}[u.ccbasic];
+  if(res!=null){parts.push([res,.10]);notes.push(carnegie(u)?carnegie(u)[0]:"research class");}
+  if(!parts.length)return{score:.3,tier:"Limited data",label:"🏆 Reputation proxy: limited data",conf:"low",
+    why:"Too little public data (admit rate, scores, outcomes) to estimate selectivity. Proxy from public data, not an official ranking."};
+  const tw=parts.reduce((a,x)=>a+x[1],0);
+  const score=parts.reduce((a,x)=>a+x[0]*x[1],0)/tw;
+  const tier=score>=.85?"Highly selective":score>=.70?"Very selective":score>=.55?"Selective":score>=.40?"Moderately selective":"Less selective / accessible";
+  const rtag=u.ccbasic===15?" · R1":u.ccbasic===16?" · R2":"";
+  return{score,tier,label:"🏆 "+tier+rtag+" (reputation proxy)",conf:parts.length>=4?"medium-high":parts.length>=3?"medium":"low",
+    why:"Selectivity & reputation proxy from "+notes.join(", ")+". Proxy from public data, not an official ranking — no published ranking exists in our dataset."};}
+function smallSpecialized(u){
+  const n=u.undergrad_enrollment||0;
+  return u.kind!=="cc"&&((n>0&&n<500)||(u.ccbasic>=24&&u.ccbasic<=26));
+}
+function dataConfidence(u){
+  const fields=[u.admit_rate,u.sat_avg||u.sat_total_25,u.grad_rate_150,u.median_earnings_10yr,u.intl_share];
+  const present=fields.filter(x=>x!=null).length;
+  const n=u.undergrad_enrollment||0;
+  const sizeF=n>=1000?1:n>=500?.92:n>=250?.82:n>0?.68:.75;
+  return clamp(sizeF*(.8+.2*present/5));
+}
+/* Scholarship-rules layer — mirrors pipeline/scholarship-rules.json (verified 2026-12-12).
+   Only source-verified rules. A match = "might qualify", never a guarantee. */
+const SCHOLARSHIP_RULES=[
+ {id:"tx-competitive-waiver",name:"Texas in-state tuition waiver (competitive scholarship ≥ $1,000)",
+  source:"https://codes.findlaw.com/tx/education-code/educ-sect-54-213/",year:2026},
+ {id:"unm-international-amigo",name:"UNM International Amigo — in-state tuition rate",unitid:187985,
+  source:"https://international.unm.edu/undergraduate/scholarship-and-cost-of-attendance.html",year:2027},
+ {id:"ua-automatic-merit",name:"University of Alabama automatic merit",unitid:100751,
+  source:"https://afford.ua.edu/scholarships/oos-international-freshman/",year:2027},
+ {id:"osu-international-achievement",name:"Oklahoma State International Achievement waiver",unitid:207388,
+  source:"https://go.okstate.edu/scholarships-financial-aid/types-of-aid/scholarships-and-grants/international-scholarships",year:2026},
+ {id:"ulm-warhawk-waiver",name:"ULM Out-of-State Warhawk waiver ($12,100/yr)",unitid:159993,
+  source:"https://ulm.edu/scholarships/outofstate.html",year:2026},
+ {id:"olemiss-intl-excellence",name:"Ole Miss International Academic Excellence",unitid:176017,
+  source:"https://olemiss.edu/global/international-students-oge/scholarships-international-students/",year:2026},
+ {id:"ku-intl-merit",name:"University of Kansas international merit ($8k–$16k/yr by GPA)",unitid:155317,
+  source:"https://world.ku.edu/scholarships",year:2026}];
+function englishMet(p,test,min){
+  if(p.englishTest!==test)return null;
+  const v=parseFloat(p.englishScore);return isNaN(v)?null:v>=min;}
+function ruleMatches(p,u,a){
+  const out=[],sat=studentSAT(p),gpa=p.gpa||0;
+  const add=(id,detail)=>{const r=SCHOLARSHIP_RULES.find(x=>x.id===id);out.push({rule:r,detail});};
+  if(u.state==="TX"&&u.control===1&&((a&&a.high>=1000)||gpa>=3.0))
+    add("tx-competitive-waiver","Texas public universities may charge in-state tuition to a nonresident/international student holding a competitive scholarship of at least $1,000/yr (Texas Education Code §54.213). The scholarship must also be open to Texas residents, waivers are capped (5% of prior-year enrollment) and discretionary — so first win a competitive scholarship here, then ask for the waiver in writing.");
+  if(u.unitid===187985&&(gpa>=3.5||(gpa>=3.0&&sat>=1240)||(p.level==="transfer"&&gpa>=3.25)))
+    add("unm-international-amigo","Your profile meets the published grade bar (3.5 GPA, or 3.0 GPA + SAT 1240/ACT 26; transfers 3.25 GPA with 30+ credits). Amigo pays the resident in-state tuition rate — UNM estimates the value at over $27,000/yr (2027–28). Renewal needs 15 credit hours and 2.5 GPA each semester.");
+  if(u.unitid===100751&&gpa>=3.5&&sat>=1200){
+    const tiers=[[1420,28000,"Presidential"],[1360,24000,"UA Scholar"],[1330,15000,"Foundation in Excellence"],[1300,10000,"Collegiate"],[1260,8000,"Capstone"],[1200,6000,"Crimson Legends"]];
+    const t=tiers.find(x=>sat>=x[0]);
+    add("ua-automatic-merit","Same automatic grid for international and out-of-state freshmen, no separate application: at GPA "+gpa+" + SAT "+sat+" the published 2027 grid shows the "+t[2]+" award, "+fmt$(t[1])+"/yr. Single test date only (no superscore); deadlines apply.");
+  }
+  if(u.unitid===207388&&gpa>=3.0)
+    add("osu-international-achievement","Assured partial tuition waiver for international students: published grid roughly $6,000–$15,000/yr by GPA and English/test tier, with a GPA-only route. Transfers with 3.25 GPA and transferable credits can get $7,000/yr. Your GPA "+gpa+" clears the published floor — exact tier depends on your English/test scores.");
+  if(u.unitid===159993&&gpa>=2.5){
+    const lang=[englishMet(p,"ielts",6.0),englishMet(p,"toefl",71),englishMet(p,"duolingo",95)];
+    const langNote=lang.includes(true)?"Your English score meets the published minimum."
+      :lang.includes(false)?"Your English score is below the published minimum (IELTS 6.0 / TOEFL 71 / Duolingo 95) — retake or check alternatives."
+      :"You still need TOEFL 71 / IELTS 6.0 / Duolingo 95 (plus ACT/SAT English+Math subscore minimums).";
+    add("ulm-warhawk-waiver","$12,100/yr out-of-state fee waiver. Published bar: GPA 2.5+ — yours is "+gpa+". "+langNote+" Transfers need 12+ US college hours and 2.5 GPA. Renewal: full-time, 2.35 GPA.");
+  }
+  if(u.unitid===176017&&gpa>=3.25){
+    const tiers=[[3.9,28893,"Mississippi Premier"],[3.75,12000,"Mississippi Champion"],[3.5,9500,"Mississippi Magnolia"],[3.25,5000,"Mississippi Legacy"]];
+    const t=tiers.find(x=>gpa>=x[0]);
+    add("olemiss-intl-excellence","For international freshmen schooled outside the US, by GPA (converted to US scale by Ole Miss): at GPA "+gpa+" the published 2026–27 tier is "+t[2]+", "+fmt$(t[1])+"/yr, renewable up to 4 years. An SAT/ACT grid alternative exists; the higher award applies.");
+  }
+  if(u.unitid===155317&&gpa>=3.0)
+    add("ku-intl-merit","GPA-based merit for out-of-state and international freshmen: $32,000–$64,000 over four years ($8,000–$16,000/yr) depending on GPA; renewal needs 3.0 KU GPA, full-time. Exact GPA tiers and the deadline (pages differ: Dec 1 vs May 1) must be verified with KU.");
+  return out;
+}
+function qualHTML(p,u,a){
+  const m=ruleMatches(p,u,a);if(!m.length)return"";
+  return m.map(x=>'<div class="qual">🎓 <b>Based on your profile, you might qualify for: '+esc(x.rule.name)+'.</b><br>'
+    +esc(x.detail)+'<br><span class="small mut">Source ('+x.rule.year+'): <a target="_blank" rel="noopener" href="'+x.rule.source+'">official rule</a> · Verify current rules with the university — rules change. This never guarantees eligibility.</span></div>').join("");
+}
+function qualSummaryHTML(all){
+  const extra=SCHOLARSHIP_RULES.filter(r=>r.unitid&&!all.some(s=>s.u.unitid===r.unitid))
+    .map(r=>UNIS.find(u=>u.unitid===r.unitid)).filter(Boolean)
+    .map(u=>{const a=aid(profile,u),c=chance(profile,u);return{u,c,a,f:fit(profile,u,c.score,a),outsideGate:true};});
+  all=all.concat(extra);
+  const opps=[],seenRule=new Set();
+  for(const s of all){for(const m of ruleMatches(profile,s.u,s.a)){
+    const key=m.rule.id==="tx-competitive-waiver"?"tx":m.rule.id;
+    if(seenRule.has(key))continue;seenRule.add(key);
+    opps.push({s,m});}}
+  if(!opps.length)return"";
+  opps.sort((a,b)=>(a.m.rule.id==="tx-competitive-waiver"?1:0)-(b.m.rule.id==="tx-competitive-waiver"?1:0));
+  const top=opps.slice(0,7);opps.length=0;opps.push(...top);
+  const txCount=all.filter(s=>s.u.state==="TX"&&s.u.control===1).length;
+  return '<div class="qual"><b>🎓 Based on your profile, you might qualify for…</b><ul style="margin:8px 0 4px;padding-left:20px">'
+  +opps.map(o=>'<li><a href="#/uni/'+o.s.u.unitid+'">'+esc(o.s.u.name)+'</a> — '+esc(o.m.rule.name)
+    +(o.m.rule.id==="tx-competitive-waiver"&&txCount>1?' (and '+(txCount-1)+' other Texas public schools in your results)':'')
+    +(o.s.outsideGate?' <span class="mut">(outside your current budget gate — the rule could change the math)</span>':'')+'</li>').join("")
+  +'</ul><span class="small mut">Source-verified rules only. Verify current rules with each university — rules change, and a match never guarantees eligibility. Use the 🎓 Scholarship-rule matches filter below to see only these schools.</span></div>';
+}
 function tagsHTML(p,u){
   const t=[];
   if(u.kind==="cc"){t.push('<span class="tag gold">🏫 Community college · transfer pathway (2+2)</span>');
@@ -294,6 +418,9 @@ function tagsHTML(p,u){
   const jb=jobInfo(u),vb=vibeInfo(u);
   t.push('<span class="tag" title="Estimate from university size — not actual job counts. '+jb.why+'">'+jb.label+'</span>');
   t.push('<span class="tag" title="'+vb.why+'">'+vb.label+'</span>');
+  const rp=reputationInfo(u);
+  t.push('<span class="tag blue" title="'+esc(rp.why)+'">'+rp.label+'</span>');
+  if(smallSpecialized(u))t.push('<span class="tag gold" title="Very small or special-focus institution ('+(u.undergrad_enrollment?u.undergrad_enrollment.toLocaleString()+' undergrads':'size unreported')+'). Cheap or high international share alone does not make it a safe choice — verify accreditation, F-1/SEVP certification, and transferability of credits carefully.">⚠️ Small / specialized — verify carefully</span>');
   const c=carnegie(u);
   if(c)t.push('<span class="tag blue" title="Carnegie Classification (CCBASIC), College Scorecard">'+c[0]+'</span>');
   const kf=knownFor(u);
@@ -362,9 +489,16 @@ function fit(p,u,cscore,a){
   const campus=p.vibePref==="lively"?vb.score:p.vibePref==="quiet"?1-vb.score:.7;
   const jobs=p.needsJob==="yes"?jobInfo(u).score:.7;
   const climate=p.climatePref==="warm"?climateInfo(u).score:p.climatePref==="cold-ok"?.85:.7;
-  const comp={affordability:afford,chance:cscore,outcomes,community,size,field,transport,campus,jobs,climate};
-  const tw=Object.values(w).reduce((x,y)=>x+y,0);
-  const score=Object.keys(w).reduce((s,k)=>s+comp[k]*w[k],0)/tw*100;
+  const reputation=reputationInfo(u).score;
+  const confidence=dataConfidence(u);
+  const comp={affordability:afford,chance:cscore,outcomes,community,size,field,transport,campus,jobs,climate,reputation,confidence};
+  const tw=Object.keys(w).reduce((x,k)=>x+(w[k]||0),0);
+  let score=Object.keys(w).reduce((s,k)=>s+(comp[k]||0)*(w[k]||0),0)/tw*100;
+  /* guardrail: tiny / thin-data schools must not top the list on cheapness alone.
+     Strongest in money mode, mild balanced, minimal reputation mode (small elite
+     colleges like Caltech/Cooper Union are legitimately selective). */
+  const strength=p.priority==="money"?.35:p.priority==="reputation"?.05:.18;
+  score*=1-strength*(1-confidence);
   return{score,comp};
 }
 const REGIONS={any:null,northeast:["ME","NH","VT","MA","RI","CT","NY","NJ","PA"],south:["DE","MD","VA","WV","KY","TN","NC","SC","GA","FL","AL","MS","AR","LA","OK","TX"],midwest:["OH","MI","IN","WI","IL","MN","IA","MO","KS","NE","SD","ND"],west:["MT","WY","CO","NM","AZ","UT","NV","ID","WA","OR","CA","AK","HI"]};
@@ -374,9 +508,15 @@ function scoreAll(p){
     if(p.level==="transfer"?(u.kind!=="cc"):(u.kind==="cc"))continue;
     if(p.region!=="any"&&REGIONS[p.region]&&!REGIONS[p.region].includes(u.state))continue;
     const a=aid(p,u);if(!a)continue;
-    if(u.intl_sticker_cost-a.high>p.budget*1.6)continue;
+    const passesGate=u.intl_sticker_cost-a.high<=p.budget*1.6;
+    /* Ranking-first: budget gate goes soft for genuinely selective schools —
+       Harvard is expensive, but everyone wants a shot. Shown with a warning,
+       never hidden, never disguised as affordable. */
+    const softIn=!passesGate&&p.priority==="reputation"&&u.kind!=="cc"&&reputationInfo(u).score>=.55;
+    if(!passesGate&&!softIn)continue;
     const c=chance(p,u),f=fit(p,u,c.score,a);
-    out.push({u,c,a,f});
+    const overBudget=a.net>p.budget?{netGap:a.net-p.budget,aidNeeded:Math.max(u.intl_sticker_cost-p.budget,0)}:null;
+    out.push({u,c,a,f,overBudget,softIn});
   }
   out.sort((x,y)=>y.f.score-x.f.score);
   return out;
@@ -396,13 +536,26 @@ const controlName=c=>({1:"Public",2:"Private nonprofit",3:"Private for-profit"}[
 const localeName=l=>({11:"Large city",12:"Midsize city",13:"Small city",21:"Large suburb",22:"Midsize suburb",23:"Small suburb",31:"Fringe town",32:"Distant town",33:"Remote town",41:"Fringe rural",42:"Distant rural",43:"Remote rural"}[l]||"");
 /* ---------- shared bits ---------- */
 function fitBars(f){
-  const labels={affordability:"Affordability",chance:"Admit chance",outcomes:"Outcomes",community:"Intl community",size:"Size",field:"Field strength",transport:"Getting around",campus:"Campus life fit",jobs:"Campus-job access",climate:"Climate comfort"};
+  const labels={affordability:"Affordability",chance:"Admit chance",outcomes:"Outcomes",community:"Intl community",size:"Size",field:"Field strength",transport:"Getting around",campus:"Campus life fit",jobs:"Campus-job access",climate:"Climate comfort",reputation:"Reputation (proxy)",confidence:"Data confidence"};
   return Object.keys(labels).map(k=>
     '<div class="comp"><span>'+labels[k]+'</span><div class="bar"><i style="width:'+Math.round(f.comp[k]*100)+'%"></i></div><span>'+Math.round(f.comp[k]*100)+'</span></div>').join("");
 }
+function lensesHTML(s){
+  const rp=reputationInfo(s.u);
+  const moneyEmph=profile.priority==="money",repEmph=profile.priority==="reputation";
+  return '<div class="lenses">'
+  +'<div class="lens'+(moneyEmph?' emph':'')+'"><div class="lab">💰 Money lens'+(moneyEmph?' · your priority':'')+'</div>'
+  +'<b>'+fmt$(s.a.net)+'/yr</b> est. net <span class="mut">('+fmtNPR(s.a.net)+')</span><br><span class="small mut">Sticker '+fmt$(s.u.intl_sticker_cost)+' · aid est. '+fmt$(s.a.low)+'–'+fmt$(s.a.high)+'</span></div>'
+  +'<div class="lens'+(repEmph?' emph':'')+'"><div class="lab">🏆 Reputation lens'+(repEmph?' · your priority':'')+'</div>'
+  +'<b>'+esc(rp.tier)+'</b>'+(s.u.ccbasic===15?' · R1':s.u.ccbasic===16?' · R2':'')
+  +'<br><span class="small mut">Selectivity & reputation proxy from public data — not an official ranking. <span class="conf">confidence: '+rp.conf+'</span></span></div></div>'
+  +(s.overBudget&&profile.priority==="reputation"
+    ?'<div class="warn"><b>Above your budget — shown because reputation matters most to you.</b> Estimated net '+fmt$(s.a.net)+'/yr is '+fmt$(s.overBudget.netGap)+' over your '+fmt$(profile.budget)+' budget; total aid would need to cover about <b>'+fmt$(s.overBudget.aidNeeded)+'/yr</b> of the '+fmt$(s.u.intl_sticker_cost)+' sticker for this to fit. Wealthy private universities sometimes meet full need for admitted internationals, but many are need-aware and aid is never guaranteed — treat this as a Reach you apply to with eyes open.</div>'
+    :"");
+}
 function answersHTML(s){
   const u=s.u;
-  return '<div class="answers">'
+  return lensesHTML(s)+'<div class="answers">'
   +'<div class="ans"><div class="q">Can I get in?</div><div class="big band-'+s.c.band+'">'+s.c.band+'</div>'
   +'<div class="small mut">'+esc(s.c.basis)+' <span class="conf">confidence: '+s.c.conf+'</span></div></div>'
   +'<div class="ans"><div class="q">How much scholarship? (estimate)</div><div class="big">'+fmt$(s.a.low)+'–'+fmt$(s.a.high)+'<span class="small mut"> /yr</span></div>'
@@ -417,7 +570,7 @@ function uniCard(s,rank){
   +(u.undergrad_enrollment?' · '+u.undergrad_enrollment.toLocaleString()+' undergrads':'')
   +(u.intl_share!=null?' · '+pct(u.intl_share,1)+' international':'')
   +(u.grad_rate_150!=null?' · '+pct(u.grad_rate_150)+' graduate':'')+'</div>'
-  +tagsHTML(profile,u)+answersHTML(s)
+  +tagsHTML(profile,u)+qualHTML(profile,u,s.a)+answersHTML(s)
   +'<div class="actions"><a class="btn small" href="#/uni/'+u.unitid+'">Full profile</a>'
   +'<button class="btn small ghost" onclick="toggleCompare('+u.unitid+')">'+(inCmp?'✓ In compare':'＋ Compare')+'</button></div></article>';
 }
@@ -460,7 +613,7 @@ function viewHome(){
   +'<div class="q3">'
   +'<div class="card"><h3>🎯 Can I get in?</h3><p class="mut"><b>Reach, Match, or Likely</b> — from the school\'s admit rate and where your GPA and scores sit against admitted students. Never a fake percentage like "73.4% chance."</p></div>'
   +'<div class="card"><h3>💰 How much scholarship?</h3><p class="mut">An <b>aid range</b> and estimated net cost per year and over four years, in USD and NPR, modelled for international students — not federal-aid math that excludes you. Application-fee status shown too: free, waivable, fixed, or honestly unknown.</p></div>'
-  +'<div class="card"><h3>🧭 Is it my best fit?</h3><p class="mut">A <b>transparent fit score</b> — affordability, chance, outcomes, community, field strength, transport, campus life, jobs, climate — that you re-weight to your family\'s priorities. The ranking reshuffles in front of you.</p></div></div>'
+  +'<div class="card"><h3>🧭 Is it my best fit?</h3><p class="mut">A <b>transparent fit score</b> — money vs ranking/reputation first — you tell us what matters most — then affordability, chance, outcomes, community, field strength, transport, campus life, jobs, climate — that you re-weight to your family\'s priorities. The ranking reshuffles in front of you.</p></div></div>'
   +'<p>Then it helps you act: <b>swipe</b> through matches and save the ones that feel right, use <b>assistant filters</b> like "warm, no car needed, under $25k, lively," compare finalists side by side, run the full cost calculator, and draft a respectful outreach message to students and alumni — which you review and send yourself.</p>'
   +'<div class="pull">Every number carries its source, its year, and a confidence label. Where data does not exist, the page says so. A gap admitted is worth more than a number invented.</div>'
 
@@ -480,6 +633,20 @@ function viewHome(){
   +'<p>It will not replace a good counselor, a teacher who knows you, or your family\'s judgment. It gives you something to bring to those conversations: a shortlist with reasons, real costs, and the lived-reality questions worth asking before you pay anyone anything.</p>'
   +'</div>'
 
+  +'<div class="story"><p class="kicker">Contribute</p>'
+  +'<h2>Built by a fellow traveler, improved by travelers</h2>'
+  +'<p>This tool exists because one student learned these lessons the hard way. It gets better every time another traveler shares what they learned. If you are applying, studying, or already through it, you know something the data does not — come add it.</p>'
+  +'<div class="reality">'
+  +'<div class="card"><h3>🛠 Report wrong data</h3><p>A cost, deadline, or fee that does not match the university page? Tell us, with the source link, and we will fix it.</p></div>'
+  +'<div class="card"><h3>💡 Suggest a feature</h3><p>What do you wish this asked or showed? Ideas from students choosing right now are the roadmap.</p></div>'
+  +'<div class="card"><h3>🎓 Add scholarship rules & fees</h3><p>Know a waiver, automatic merit grid, or free application we missed? Add it with an official source — like the Texas in-state waiver rule a student pointed us to.</p></div>'
+  +'<div class="card"><h3>📬 Share your outcome</h3><p>Admitted or rejected, and what scholarship you actually received. Real outcomes make the bands and ranges sharper for the next student. Anonymous is fine.</p></div>'
+  +'<div class="card"><h3>💻 Code contributions</h3><p>Open source (MIT). Fork it, improve the scoring, fix a bug, polish the design — pull requests welcome.</p></div>'
+  +'<div class="card"><h3>🌏 Country packs</h3><p>Help adapt it for your country: currency, grade conversion, English-test norms, visa context, community notes.</p></div>'
+  +'</div>'
+  +'<p><a class="btn" target="_blank" rel="noopener" href="https://github.com/adhocpra/can-i-getin/issues">Open an issue on GitHub →</a> '
+  +'<a class="btn ghost" target="_blank" rel="noopener" href="https://github.com/adhocpra/can-i-getin">View the repository</a></p>'
+  +'<p class="small mut">No GitHub account? Ask a friend to post it, or share your outcome in your student community — it still helps the next traveler.</p></div>'
   +'<h2>Sample shortlist</h2><p class="mut">For a student with GPA '+profile.gpa+', SAT '+(profile.sat||'—')+', budget '+fmt$(profile.budget)+'/yr. <a href="#/quiz">Make it yours →</a></p>'
   +picks.map((s,i)=>uniCard(s,i+1)).join("")
   +'<div class="honesty"><b>Why bands, not percentages?</b> No public data source reports international admit rates or international aid directly. Anyone giving you an exact number is guessing. We show the range, the source, and how confident to be.</div>'
@@ -536,11 +703,27 @@ function viewQuiz(){
   +'<div><label class="f">Region preference</label><select name="region">'
   +[["any","Anywhere in the US"],["northeast","Northeast"],["south","South (incl. Texas)"],["midwest","Midwest"],["west","West (incl. California)"]]
     .map(r=>'<option value="'+r[0]+'"'+(r[0]===p.region?' selected':'')+'>'+r[1]+'</option>').join("")+'</select></div></div>'
-  +'<h3 style="margin:22px 0 2px">What matters most to your family?</h3><p class="hint">Drag to re-weight your fit score. The shortlist reshuffles instantly.</p>'
-  +[["affordability","Affordability"],["chance","Getting admitted"],["outcomes","Graduation + earnings"],["community","International community"],["size","School size"],["field","Strength in my field"],["transport","Getting around (transit)"],["campus","Campus life fit"],["jobs","Campus-job access"],["climate","Climate comfort"]]
+  +'<h3 style="margin:22px 0 2px">What matters most?</h3>'
+  +'<p class="hint">Harvard is expensive, but everyone wants a shot at it. Tell us honestly: is it money, reputation, or both? This re-weights your fit score — watch the sliders below move. You can still fine-tune them after.</p>'
+  +'<div class="priogrid">'
+  +[["money","💰 <b>Money</b><br><span class=\"mut\">Lowest net cost wins. Established, affordable schools first; tiny outliers are pushed down and flagged.</span>"],
+     ["reputation","🏆 <b>Ranking & reputation</b><br><span class=\"mut\">Selectivity first. Expensive selective schools stay visible with a clear above-budget warning — never hidden, never disguised as affordable.</span>"],
+     ["balanced","⚖️ <b>Balanced</b><br><span class=\"mut\">Both lenses count. Good value at a school you can be proud of.</span>"]]
+    .map(o=>'<label><input type="radio" name="priority" value="'+o[0]+'"'+(p.priority===o[0]?' checked':'')+' onchange="applyPriority(this.value)">'+o[1]+'</label>').join("")
+  +'</div><p class="hint">Reputation here is a <b>selectivity & reputation proxy</b> from public data (admit rate, admitted SAT, graduation, earnings, R1/R2 research class) — <b>not an official ranking</b>. No published ranking exists in our dataset, and we do not invent one.</p>'
+  +'<h3 style="margin:22px 0 2px">Fine-tune the weights</h3><p class="hint">Drag to re-weight your fit score. The shortlist reshuffles instantly.</p>'
+  +[["affordability","Affordability"],["reputation","Ranking & reputation (proxy)"],["chance","Getting admitted"],["outcomes","Graduation + earnings"],["community","International community"],["size","School size"],["field","Strength in my field"],["transport","Getting around (transit)"],["campus","Campus life fit"],["jobs","Campus-job access"],["climate","Climate comfort"]]
     .map(x=>'<label class="f">'+x[1]+' <span class="mut" id="wv-'+x[0]+'">('+w[x[0]]+')</span></label>'
       +'<input type="range" min="0" max="60" name="w-'+x[0]+'" value="'+w[x[0]]+'" oninput="document.getElementById(\'wv-'+x[0]+'\').textContent=\'(\'+this.value+\')\'">').join("")
   +'<div class="actions"><button class="btn" type="submit">See my shortlist →</button></div></form>';
+}
+function applyPriority(v){
+  const w=PRIORITY_WEIGHTS[v];if(!w)return;
+  for(const k of Object.keys(w)){
+    const el=document.querySelector('input[name="w-'+k+'"]');
+    if(el){el.value=w[k];const lab=document.getElementById("wv-"+k);if(lab)lab.textContent="("+w[k]+")";}
+  }
+  toast("Weights set to: "+PRIORITY_LABEL[v].replace(/^[💰🏆⚖️] /,"")+" — fine-tune below if you like.");
 }
 function bindQuiz(){
   const f=$("#quiz");if(!f)return;
@@ -550,13 +733,13 @@ function bindQuiz(){
     profile.budget=Math.max(5000,parseFloat(f.budget.value)||28000);
     profile.sat=f.sat.value?parseInt(f.sat.value):null;
     profile.act=f.act.value?parseInt(f.act.value):null;
-    profile.field=f.field.value;profile.region=f.region.value;profile.level=f.level.value;profile.stage=f.stage.value;profile.englishTest=f.englishTest.value;profile.englishScore=f.englishScore.value.trim();profile.transport=f.transport.value;profile.vibePref=f.vibePref.value;profile.needsJob=f.needsJob.value;profile.climatePref=f.climatePref.value;
+    profile.field=f.field.value;profile.region=f.region.value;profile.level=f.level.value;profile.stage=f.stage.value;profile.englishTest=f.englishTest.value;profile.englishScore=f.englishScore.value.trim();profile.transport=f.transport.value;profile.vibePref=f.vibePref.value;profile.needsJob=f.needsJob.value;profile.climatePref=f.climatePref.value;profile.priority=(f.querySelector('input[name="priority"]:checked')||{}).value||"balanced";
     for(const k of Object.keys(profile.weights))profile.weights[k]=parseInt(f["w-"+k].value);
     saveProfile();location.hash="#/list";});
 }
 let listState={band:"all",sort:"fit",show:10};
 let assistant={text:"",active:[]};
-const ASSIST_CHIPS=[["warm","☀️ Warm only"],["transit","🚇 No car needed"],["lively","🎉 Lively"],["quiet","🌿 Quiet"],["diverse","🌏 Diverse"],["jobs","💼 Campus jobs"],["public","🏛 Public"],["private","🎓 Private"],["secular","No religious affiliation"],["stem","🔬 STEM-strong"],["under25","💰 Net under $25k"],["support","🧭 Intl support"],["freefee","🆓 Free/waivable application"]];
+const ASSIST_CHIPS=[["warm","☀️ Warm only"],["transit","🚇 No car needed"],["lively","🎉 Lively"],["quiet","🌿 Quiet"],["diverse","🌏 Diverse"],["jobs","💼 Campus jobs"],["public","🏛 Public"],["private","🎓 Private"],["secular","No religious affiliation"],["stem","🔬 STEM-strong"],["under25","💰 Net under $25k"],["support","🧭 Intl support"],["freefee","🆓 Free/waivable application"],["scholrule","🎓 Scholarship-rule matches"]];
 function parseAssistant(text){
   const t=" "+text.toLowerCase()+" ",out=new Set(assistant.active);
   const rules=[["warm",/warm|mild|no snow|sunny|hot/],["transit",/no car|transit|bus|train|walk/],
@@ -564,7 +747,7 @@ function parseAssistant(text){
    ["diverse",/diverse|international|nepali|asian|halal|vegetarian|temple|mosque/],
    ["jobs",/job|work|income|earn/],["public",/\bpublic\b/],["private",/\bprivate\b/],
    ["secular",/secular|no religious|non-religious/],["stem",/stem|opt|cpt/],
-   ["support",/support|international office|esl/],["freefee",/free application|no fee|fee waiver|waivable/]];
+   ["support",/support|international office|esl/],["freefee",/free application|no fee|fee waiver|waivable/],["scholrule",/scholarship|waiver|in-state|merit|qualify/]];
   for(const[k,re]of rules)if(re.test(t))out.add(k);
   const m=t.match(/under\s*\$?(\d+)\s*k/);if(m&&+m[1]<=25)out.add("under25");
   return[...out];}
@@ -584,6 +767,7 @@ function assistFilter(s){
     if(k==="under25"&&s.a.net>=25000)return false;
     if(k==="support"&&supportInfo(u).score<.6)return false;
     if(k==="freefee"&&!feeInfo(u).free)return false;
+    if(k==="scholrule"&&!ruleMatches(profile,u,s.a).length)return false;
   }return true;}
 function toggleAssist(k){const i=assistant.active.indexOf(k);
   if(i>=0)assistant.active.splice(i,1);else assistant.active.push(k);render();}
@@ -596,14 +780,17 @@ function viewList(){
   if(assistant.active.length)picks=all.filter(assistFilter).filter(s=>listState.band==="all"||s.c.band===listState.band).slice(0,Math.max(listState.show,10));
   if(listState.sort==="net")picks=[...picks].sort((a,b)=>a.a.net-b.a.net);
   if(listState.sort==="chance")picks=[...picks].sort((a,b)=>b.c.score-a.c.score);
+  if(listState.sort==="reputation")picks=[...picks].sort((a,b)=>reputationInfo(b.u).score-reputationInfo(a.u).score);
   const counts={Reach:0,Match:0,Likely:0,Unknown:0};all.forEach(s=>counts[s.c.band]++);
   return '<h2 class="page">Your shortlist</h2>'
   +'<p class="mut">GPA '+profile.gpa+' · '+(profile.sat?'SAT '+profile.sat:profile.act?'ACT '+profile.act:'no test score')+' · budget '+fmt$(profile.budget)+'/yr ('+fmtNPR(profile.budget)+') · '+esc(profile.field)+' · <a href="#/quiz">edit profile</a></p>'
   +'<div class="honesty"><b>'+({bachelor:"Direct bachelor's",master:"Master's",phd:"PhD",transfer:"Community college → transfer"}[profile.level])+' · '+STAGE_TIMELINE[profile.stage][0]+'</b><br>'+LEVEL_NOTE[profile.level]
   +'<br><span class="small">Your sequence: '+STAGE_TIMELINE[profile.stage].slice(1).join(' → ')+'</span>'
   +(profile.englishTest!=="none"?'<br><span class="small">English: '+profile.englishTest.toUpperCase()+' '+esc(profile.englishScore||"")+' — verify each school minimum (not in dataset).</span>':'<br><span class="small">English test not taken yet — book IELTS/TOEFL/Duolingo early; most schools require one.</span>')
-  +'</div><div class="toolbar"><a class="btn" href="#/swipe">💚 Swipe mode — it\'s a match</a><a class="btn ghost" href="#/saved">Saved ('+savedSet.length+')</a></div>'
-  +'<p class="small mut">'+all.length.toLocaleString()+(profile.level==="transfer"?' community colleges':' universities')+' pass your budget gate ('+counts.Likely+' Likely · '+counts.Match+' Match · '+counts.Reach+' Reach'+(counts.Unknown?' · '+counts.Unknown+' Unknown (admit rate not reported)':'')+'). Top picks below guarantee a mix of bands.</p>'
+  +'</div>'+qualSummaryHTML(all)+'<div class="toolbar"><a class="btn" href="#/swipe">💚 Swipe mode — it\'s a match</a><a class="btn ghost" href="#/saved">Saved ('+savedSet.length+')</a></div>'
+  +'<p class="small mut"><b>'+PRIORITY_LABEL[profile.priority||"balanced"]+'</b> · '+all.length.toLocaleString()+(profile.level==="transfer"?' community colleges':' universities')
+  +(profile.priority==="reputation"?' shown (budget gate is soft in reputation mode: selective schools above budget stay visible with warnings)':' pass your budget gate')
+  +' ('+counts.Likely+' Likely · '+counts.Match+' Match · '+counts.Reach+' Reach'+(counts.Unknown?' · '+counts.Unknown+' Unknown (admit rate not reported)':'')+'). Top picks below guarantee a mix of bands. Reputation = selectivity proxy from public data, not an official ranking.</p>'
   +'<div class="card" style="margin:14px 0"><b>🧭 Student assistant</b> <span class="mut small">Filter by lived reality, not just rankings. Type it or tap chips — simple keyword rules, no fake AI.</span>'
   +'<div style="display:flex;gap:8px;margin:10px 0"><input id="assistText" placeholder="e.g. only warm places, no car needed, under $25k, lively" value="'+esc(assistant.text)+'" onkeydown="if(event.key===\'Enter\')applyAssistantText()">'
   +'<button class="btn small" onclick="applyAssistantText()">Apply</button></div>'
@@ -613,7 +800,7 @@ function viewList(){
   +'<div class="toolbar">'
   +["all","Likely","Match","Reach"].map(b=>'<button class="pill'+(listState.band===b?' on':'')+'" onclick="listState.band=\''+b+'\';render()">'+(b==="all"?"All bands":b)+'</button>').join("")
   +'<select onchange="listState.sort=this.value;render()">'
-  +[["fit","Sort: best fit"],["net","Sort: lowest net cost"],["chance","Sort: best chance"]].map(o=>'<option value="'+o[0]+'"'+(listState.sort===o[0]?' selected':'')+'>'+o[1]+'</option>').join("")
+  +[["fit","Sort: best fit"],["net","Sort: lowest net cost"],["chance","Sort: best chance"],["reputation","Sort: reputation (proxy)"]].map(o=>'<option value="'+o[0]+'"'+(listState.sort===o[0]?' selected':'')+'>'+o[1]+'</option>').join("")
   +'</select>'
   +'<button class="pill" onclick="copyShare()">🔗 Copy share link</button>'
   +'<a class="pill" style="text-decoration:none;color:var(--ink)" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("My US university shortlist (honest chances + scholarship estimates): ")+'" onclick="this.href=\'https://wa.me/?text=\'+encodeURIComponent(\'My US university shortlist: \'+shareLink())">WhatsApp</a>'
@@ -645,7 +832,7 @@ function viewUni(id){
   const u=UNIS.find(x=>x.unitid===id);
   if(!u)return '<div class="card">University not found. <a href="#/list">Back to shortlist</a></div>';
   const c=chance(profile,u),a=aid(profile,u),f=fit(profile,u,c.score,a);
-  const s={u,c,a,f};
+  const s={u,c,a,f,overBudget:(a&&a.net>profile.budget)?{netGap:a.net-profile.budget,aidNeeded:Math.max(u.intl_sticker_cost-profile.budget,0)}:null};
   const all=scoreAll(profile);const rank=all.findIndex(x=>x.u.unitid===id)+1;
   const intlCount=(u.intl_share!=null&&u.undergrad_enrollment)?Math.round(u.intl_share*u.undergrad_enrollment):null;
   const site=u.website?(/^https?:\/\//.test(u.website)?u.website:"https://"+u.website):null;
@@ -655,15 +842,16 @@ function viewUni(id){
   +'<h2 class="page">'+esc(u.name)+'</h2>'
   +'<p class="meta">'+esc(u.city)+', '+esc(u.state)+(localeName(u.locale)?' · '+localeName(u.locale):'')+' · '+controlName(u.control)
   +(site?' · <a target="_blank" rel="noopener" href="'+esc(site)+'">'+esc(u.website)+'</a>':'')+'</p>'
-  +answersHTML(s)
+  +answersHTML(s)+qualHTML(profile,u,a)
   +'<div class="actions"><button class="btn small ghost" onclick="toggleCompare('+u.unitid+')">'+(compareSet.includes(u.unitid)?'✓ In compare':'＋ Add to compare')+'</button>'
   +'<a class="btn small ghost" href="#/calc?u='+u.unitid+'">Cost calculator</a></div>'
   +'<div class="grid2" style="margin-top:16px">'
   +'<div class="card"><h3 style="margin-top:0">Ranking & selectivity</h3><table>'
-  +row("Your fit rank",rank>0?"#"+rank+" of "+all.length.toLocaleString()+" schools passing your budget gate":"Outside your current budget gate","this tool")
-  +row("Published national ranking","Not in our public dataset — we don't invent ranks. Judge by the outcomes below, not a magazine list.","honest gap")
+  +row("Your fit rank",rank>0?"#"+rank+" of "+all.length.toLocaleString()+" schools shown for your profile":"Outside your current budget gate","this tool")
+  +row("Your priority",PRIORITY_LABEL[profile.priority||"balanced"],"your profile")
+  +row("Selectivity & reputation proxy","<b>"+esc(reputationInfo(u).tier)+"</b>"+(u.ccbasic===15?" · R1 Research University":u.ccbasic===16?" · R2 Research University":"")+" — "+esc(reputationInfo(u).why),"proxy, labelled")
+  +row("Published national ranking","Not in our public dataset — we don't invent ranks. The proxy above uses admit rate, admitted SAT, graduation, earnings, and research class.","honest gap")
   +row("Overall admit rate",pct(u.admit_rate),"College Scorecard 2026")
-  +row("Selectivity tier",u.admit_rate<.15?"Highly selective":u.admit_rate<.4?"Selective":u.admit_rate<.7?"Moderately selective":"Accessible","derived from admit rate")
   +'</table></div>'
   +'<div class="card"><h3 style="margin-top:0">Required scores (admitted students)</h3><table>'
   +row("SAT middle 50%",u.sat_total_25?u.sat_total_25+"–"+u.sat_total_75:"Not reported","Scorecard 2026")
@@ -774,6 +962,7 @@ function viewCompare(){
   +line("Est. scholarship / yr",r=>fmt$(r.a.low)+"–"+fmt$(r.a.high))
   +line("Est. net / yr",r=>fmt$(r.a.net)+"<br><span class='small mut'>"+fmtNPR(r.a.net)+"</span>",r=>r.a.net===bestNet)
   +line("Est. 4-yr net",r=>fmt$(r.a.net*4))
+  +line("Reputation lens",r=>"<b>"+esc(reputationInfo(r.u).tier)+"</b>"+(r.u.ccbasic===15?" · R1":r.u.ccbasic===16?" · R2":"")+"<br><span class='small mut'>proxy, not an official ranking</span>",r=>reputationInfo(r.u).score===Math.max(...rows.map(x=>reputationInfo(x.u).score)))
   +line("Overall admit rate",r=>pct(r.u.admit_rate))
   +line("SAT admitted (mid 50%)",r=>r.u.sat_total_25?r.u.sat_total_25+"–"+r.u.sat_total_75:"—")
   +line("International share",r=>pct(r.u.intl_share,1))

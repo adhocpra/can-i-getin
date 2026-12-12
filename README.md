@@ -69,6 +69,12 @@ PLAN.md       Product plan: niche, scoring strategy, roadmap
 SPEC.md       Build specification
 ```
 
+## Money vs reputation + scholarship rules
+
+The quiz asks what matters most — **money, ranking & reputation, or balanced** — and re-weights the fit score transparently (sliders stay adjustable). Reputation is a *selectivity & reputation proxy* from public data (admit rate, admitted SAT, graduation, earnings, R1/R2), never an official ranking. In reputation mode expensive selective schools stay visible with an above-budget warning instead of being hidden; in money mode a data-confidence guardrail stops tiny outlier schools topping the list on cheapness alone.
+
+A source-verified **scholarship-rules layer** flags "Based on your profile, you might qualify for…" — e.g. Texas's competitive-scholarship in-state tuition waiver (≥$1,000 scholarship, Tex. Educ. Code §54.213), UNM's International Amigo in-state rate, and automatic merit grids at Alabama, Oklahoma State, ULM, Ole Miss, and Kansas. Rules live in `pipeline/scholarship-rules.json` with official source + year; a match never guarantees eligibility — verify current rules with the university.
+
 ## Roadmap
 
 - v1 (this): quiz, shortlist, profiles, compare, calculator, shareable links
