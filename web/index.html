@@ -121,6 +121,8 @@ textarea.draft{min-height:180px;font-size:14.5px;line-height:1.55}
 <main id="app"><div class="loading">Loading university data…</div></main>
 <footer><div class="in">
 <p><b>Honest numbers promise:</b> bands and ranges, never fake percentages. Every figure shows its source and confidence. Estimates are labelled estimates — always verify aid and deadlines on the university's own site before you apply or pay anything.</p>
+<p><b>Coverage:</b> Covers four-year colleges and universities for direct entry, plus community colleges listed separately under the transfer pathway — never mixed into the direct bachelor’s list.</p>
+<p><b>Built by <a href="https://github.com/adhocpra" target="_blank" rel="noopener">Pravat Adhikari</a></b> · <a href="https://github.com/adhocpra/can-i-getin" target="_blank" rel="noopener">Open source (MIT)</a></p>
 <p>Data: U.S. Dept. of Education College Scorecard (bulk release Nov 2026) and IPEDS Student Financial Aid 2022–23. Admit rates are overall rates; no public source breaks out international admit rates. A student assistant that filters by lived reality, not just rankings. Built for first-time international students, Nepal and South Asia first.</p>
 </div></footer>
 <div class="toast" id="toast"></div>
@@ -136,6 +138,9 @@ const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
 const ACT_TO_SAT={36:1590,35:1540,34:1500,33:1460,32:1430,31:1400,30:1370,29:1340,28:1310,27:1280,26:1240,25:1210,24:1180,23:1140,22:1110,21:1080,20:1040,19:1010,18:970,17:930,16:890,15:850};
 let UNIS=[],META=null;
+const uniCount=()=>UNIS.filter(u=>u.kind!=="cc").length;
+const ccCount=()=>UNIS.filter(u=>u.kind==="cc").length;
+const medianUniNet=()=>{const v=UNIS.filter(u=>u.kind!=="cc"&&u.intl_sticker_cost).map(u=>u.intl_sticker_cost).sort((a,b)=>a-b);return v.length?v[Math.floor(v.length/2)]:30000};
 const DEFAULT_PROFILE={gpa:3.6,sat:1300,act:null,budget:28000,field:"Computer Science",region:"any",level:"bachelor",stage:"grade12",englishTest:"none",englishScore:"",transport:"nocar",vibePref:"any",needsJob:"no",climatePref:"any",weights:{affordability:35,chance:25,outcomes:20,community:10,size:10,field:20,transport:15,campus:10,jobs:10,climate:10}};
 let profile=loadProfile();
 function loadProfile(){
@@ -238,7 +243,11 @@ function feeInfo(u){
   if(u.fee_status==="fixed")return{label:"🧾 Application fee: $"+u.fee_amount,known:u.fee_amount,free:false,why:"Curated fee data ("+u.fee_source+")."};
   return{label:"🧾 Fee not in dataset",known:null,free:false,why:"Check the admissions page — we never invent fee amounts."};}
 function tagsHTML(p,u){
-  const t=[];const tr=transitInfo(u);
+  const t=[];
+  if(u.kind==="cc"){t.push('<span class="tag gold">🏫 Community college · transfer pathway (2+2)</span>');
+    if(u.transfer_rate!=null)t.push('<span class="tag" title="Share of students who transfer out (Scorecard TRANS_L4)">Transfer-out rate '+pct(u.transfer_rate)+'</span>');
+    if(u.open_admission)t.push('<span class="tag">Open admission</span>');}
+  const tr=transitInfo(u);
   if(tr)t.push('<span class="tag '+(tr.score>=.55?'':'gold')+'" title="Estimate from Scorecard locale/urbanicity data — not a transit schedule. '+tr.why+'">'+tr.label+'</span>');
   const fe=feeInfo(u);
   t.push('<span class="tag '+(fe.free?'':'gold')+'" title="'+fe.why+'">'+fe.label+'</span>');
@@ -262,7 +271,7 @@ function tagsHTML(p,u){
 const LEVEL_NOTE={bachelor:"Bachelor's: estimates use undergraduate data directly — this is what our dataset measures best.",
  master:"Master's: our dataset is undergraduate-centric, so bands and aid are rough proxies for the university, not the specific program. Reality check: most master's students self-pay; assistantships exist but are competitive and program-specific. GRE/GMAT requirements are not in our data — check each program page.",
  phd:"PhD: our dataset is undergraduate-centric; treat bands/aid as university-level proxies only. Reality check: funded PhD offers (tuition waiver + stipend) are the norm in STEM — an unfunded PhD offer is usually a soft no. GRE requirements vary by program and are not in our data.",
- transfer:"Community-college transfer path: start 2 years at lower cost, then transfer. Our list is 4-year universities (transfer destinations); community colleges themselves are not in this dataset yet — honest gap. Confirm transfer articulation agreements before enrolling."};
+ transfer:"Community college → transfer path (2+2): start 2 years at a community college at lower cost, then transfer to a four-year university for your bachelor's. This list shows community colleges only — clearly labelled, never mixed into the direct bachelor’s list. Transfer-out rates are from Scorecard; articulation agreements (which credits transfer where) are not in our data — confirm with both schools before enrolling."};
 const STAGE_TIMELINE={grade11:["~18–24 months to intake","Now: keep grades up, start SAT/ACT + English test prep","12 months out: shortlist + scholarship deadlines","Final year: applications, essays, I-20, visa interview"],
  grade12:["~8–14 months to intake","Now: finalise shortlist, take SAT/ACT + English test","Next 3 months: applications + scholarship deadlines","After admits: I-20, SEVIS fee, visa interview prep"],
  gap:["~6–12 months to intake","Now: tests + shortlist, use the gap year with purpose (work/project — visa officers ask)","Next: applications + funding proof","After admits: I-20, SEVIS fee, visa interview"],
@@ -271,6 +280,7 @@ const STAGE_TIMELINE={grade11:["~18–24 months to intake","Now: keep grades up,
 /* scoring — mirrors pipeline/score.py */
 function studentSAT(p){return p.sat||(p.act?ACT_TO_SAT[p.act]:null)}
 function chance(p,u){
+  if(u.kind==="cc"&&u.open_admission)return{band:"Likely",score:.9,basis:"open admission (Scorecard OPENADMP) — most community colleges admit all qualified applicants; F-1 paperwork and English readiness still apply",conf:"medium"};
   if(u.admit_rate==null)return{band:"Unknown",score:.5,basis:"admit rate not reported",conf:"low"};
   let score=.05+.95*u.admit_rate;const notes=["overall admit rate "+pct(u.admit_rate)];let conf="medium";
   const sat=studentSAT(p);
@@ -294,7 +304,7 @@ function aid(p,u){
   if(sat&&u.sat_total_75&&sat>=u.sat_total_75)expected*=1.35;
   else if(sat&&u.sat_total_25&&sat<u.sat_total_25)expected*=.6;
   return{low:Math.min(expected*.4,sticker),high:Math.min(expected*1.6,sticker),expected,
-    net:sticker-expected,conf:u.inst_grant_pct>=60?"medium":"low",
+    net:Math.max(sticker-expected,0),conf:u.inst_grant_pct>=60?"medium":"low",
     note:Math.round(u.inst_grant_pct)+"% of first-time students get institutional grants averaging "+fmt$(u.inst_grant_avg)+" (IPEDS 2022–23, mostly domestic students). International estimate discounted — a range, not a promise."};
 }
 function fit(p,u,cscore,a){
@@ -325,6 +335,7 @@ const REGIONS={any:null,northeast:["ME","NH","VT","MA","RI","CT","NY","NJ","PA"]
 function scoreAll(p){
   const out=[];
   for(const u of UNIS){
+    if(p.level==="transfer"?(u.kind!=="cc"):(u.kind==="cc"))continue;
     if(p.region!=="any"&&REGIONS[p.region]&&!REGIONS[p.region].includes(u.state))continue;
     const a=aid(p,u);if(!a)continue;
     if(u.intl_sticker_cost-a.high>p.budget*1.6)continue;
@@ -359,7 +370,7 @@ function answersHTML(s){
   +'<div class="ans"><div class="q">Can I get in?</div><div class="big band-'+s.c.band+'">'+s.c.band+'</div>'
   +'<div class="small mut">'+esc(s.c.basis)+' <span class="conf">confidence: '+s.c.conf+'</span></div></div>'
   +'<div class="ans"><div class="q">How much scholarship? (estimate)</div><div class="big">'+fmt$(s.a.low)+'–'+fmt$(s.a.high)+'<span class="small mut"> /yr</span></div>'
-  +'<div class="small mut">Sticker '+fmt$(u.intl_sticker_cost)+' → est. net <b>'+fmt$(s.a.net)+'/yr</b> ('+fmtNPR(s.a.net)+') · 4-yr net '+fmt$(s.a.net*4)+' <span class="conf">confidence: '+s.a.conf+'</span></div></div>'
+  +'<div class="small mut">Sticker '+fmt$(u.intl_sticker_cost)+' → est. net <b>'+fmt$(s.a.net)+'/yr</b> ('+fmtNPR(s.a.net)+') · '+(u.kind==="cc"?('2+2 est. total <b>'+fmt$(s.a.net*2+medianUniNet()*2)+'</b> (2 yrs here + 2 yrs at median four-year sticker '+fmt$(medianUniNet())+'/yr; saving vs 4 yrs direct ≈ '+fmt$(Math.max(medianUniNet()*4-(s.a.net*2+medianUniNet()*2),0))+') <span class="conf">estimate, before transfer aid</span>'):('4-yr net '+fmt$(s.a.net*4)))+' <span class="conf">confidence: '+s.a.conf+'</span></div></div>'
   +'<div class="ans"><div class="q">Best fit for you?</div><div class="big">'+s.f.score.toFixed(0)+'<span class="small mut"> / 100</span></div>'+fitBars(s.f)+'</div>'
   +'</div>';
 }
@@ -379,9 +390,9 @@ function uniCard(s,rank){
 function viewHome(){
   const picks=UNIS.length?shortlist(profile,3):[];
   return '<section class="hero"><h1>Can I get in?<br>How much scholarship?<br>Is it my best fit?</h1>'
-  +'<p class="lead">The three questions every first-time international student asks. University rankings answer none of them. This free tool does — for <b>'+UNIS.length.toLocaleString()+' US universities</b>, with honest bands and ranges from public data, built Nepal-first.</p>'
+  +'<p class="lead">The three questions every first-time international student asks. University rankings answer none of them. This free tool does — for <b>'+uniCount().toLocaleString()+' four-year US colleges and universities</b> (plus '+ccCount().toLocaleString()+' community colleges under the transfer pathway), with honest bands and ranges from public data, built Nepal-first.</p>'
   +'<a class="btn" href="#/quiz">Build my shortlist →</a> <a class="btn ghost" href="#/list">See a sample shortlist</a>'
-  +'<div class="trust"><span class="chip">Free, no signup</span><span class="chip">No commissions from universities</span><span class="chip">Data: College Scorecard + IPEDS</span><span class="chip">Costs in USD and NPR</span><span class="chip">🚇 No-car / public-transit scoring</span><span class="chip">💼 Campus-job + vibe estimates</span><span class="chip">🧭 Filters by lived reality, not just rankings</span></div></section>'
+  +'<div class="trust"><span class="chip">Free, no signup</span><span class="chip">No commissions from universities</span><span class="chip">Data: College Scorecard + IPEDS</span><span class="chip">Costs in USD and NPR</span><span class="chip">🚇 No-car / public-transit scoring</span><span class="chip">💼 Campus-job + vibe estimates</span><span class="chip">🧭 Filters by lived reality, not just rankings</span></div><p class="small mut" style="margin-top:10px">📚 Covers four-year colleges and universities for direct entry, plus community colleges listed separately under the transfer pathway — never mixed into the direct bachelor’s list.</p></section>'
 
   +'<div class="story">'
   +'<p class="kicker">The problem</p>'
@@ -444,9 +455,10 @@ function viewQuiz(){
   const p=profile,w=p.weights;
   const fields=["Computer Science","Engineering","Business","Data Science / Math","Physical & Life Sciences","Health","Social Sciences","Humanities / Arts","Undecided"];
   return '<h2 class="page">Your profile</h2><p class="mut">Two minutes. Nothing is uploaded — this stays in your browser and in links you choose to share.</p>'
+  +'<div class="honesty">📚 Covers four-year colleges and universities for direct entry, plus community colleges listed separately under the transfer pathway — never mixed into the direct bachelor’s list. Pick the transfer pathway to see community colleges instead — the two lists never mix.</div>'
   +'<form id="quiz" class="card">'
-  +'<div class="row"><div><label class="f">Degree level you want</label><select name="level">'
-  +[["bachelor","Bachelor's"],["master","Master's"],["phd","PhD"],["transfer","Community college → transfer"]]
+  +'<div class="row"><div><label class="f">Entry pathway</label><select name="level">'
+  +[["bachelor","Direct bachelor's"],["transfer","Community college → transfer to university"],["master","Master's"],["phd","PhD"]]
     .map(o=>'<option value="'+o[0]+'"'+(o[0]===p.level?' selected':'')+'>'+o[1]+'</option>').join("")
   +'</select><div class="hint">'+LEVEL_NOTE[p.level]+'</div></div>'
   +'<div><label class="f">Where are you now?</label><select name="stage">'
@@ -548,14 +560,14 @@ function viewList(){
   if(assistant.active.length)picks=all.filter(assistFilter).filter(s=>listState.band==="all"||s.c.band===listState.band).slice(0,Math.max(listState.show,10));
   if(listState.sort==="net")picks=[...picks].sort((a,b)=>a.a.net-b.a.net);
   if(listState.sort==="chance")picks=[...picks].sort((a,b)=>b.c.score-a.c.score);
-  const counts={Reach:0,Match:0,Likely:0};all.forEach(s=>counts[s.c.band]++);
+  const counts={Reach:0,Match:0,Likely:0,Unknown:0};all.forEach(s=>counts[s.c.band]++);
   return '<h2 class="page">Your shortlist</h2>'
   +'<p class="mut">GPA '+profile.gpa+' · '+(profile.sat?'SAT '+profile.sat:profile.act?'ACT '+profile.act:'no test score')+' · budget '+fmt$(profile.budget)+'/yr ('+fmtNPR(profile.budget)+') · '+esc(profile.field)+' · <a href="#/quiz">edit profile</a></p>'
-  +'<div class="honesty"><b>'+({bachelor:"Bachelor's",master:"Master's",phd:"PhD",transfer:"Transfer path"}[profile.level])+' · '+STAGE_TIMELINE[profile.stage][0]+'</b><br>'+LEVEL_NOTE[profile.level]
+  +'<div class="honesty"><b>'+({bachelor:"Direct bachelor's",master:"Master's",phd:"PhD",transfer:"Community college → transfer"}[profile.level])+' · '+STAGE_TIMELINE[profile.stage][0]+'</b><br>'+LEVEL_NOTE[profile.level]
   +'<br><span class="small">Your sequence: '+STAGE_TIMELINE[profile.stage].slice(1).join(' → ')+'</span>'
   +(profile.englishTest!=="none"?'<br><span class="small">English: '+profile.englishTest.toUpperCase()+' '+esc(profile.englishScore||"")+' — verify each school minimum (not in dataset).</span>':'<br><span class="small">English test not taken yet — book IELTS/TOEFL/Duolingo early; most schools require one.</span>')
   +'</div><div class="toolbar"><a class="btn" href="#/swipe">💚 Swipe mode — it\'s a match</a><a class="btn ghost" href="#/saved">Saved ('+savedSet.length+')</a></div>'
-  +'<p class="small mut">'+all.length.toLocaleString()+' universities pass your budget gate ('+counts.Likely+' Likely · '+counts.Match+' Match · '+counts.Reach+' Reach). Top picks below guarantee a mix of bands.</p>'
+  +'<p class="small mut">'+all.length.toLocaleString()+(profile.level==="transfer"?' community colleges':' universities')+' pass your budget gate ('+counts.Likely+' Likely · '+counts.Match+' Match · '+counts.Reach+' Reach'+(counts.Unknown?' · '+counts.Unknown+' Unknown (admit rate not reported)':'')+'). Top picks below guarantee a mix of bands.</p>'
   +'<div class="card" style="margin:14px 0"><b>🧭 Student assistant</b> <span class="mut small">Filter by lived reality, not just rankings. Type it or tap chips — simple keyword rules, no fake AI.</span>'
   +'<div style="display:flex;gap:8px;margin:10px 0"><input id="assistText" placeholder="e.g. only warm places, no car needed, under $25k, lively" value="'+esc(assistant.text)+'" onkeydown="if(event.key===\'Enter\')applyAssistantText()">'
   +'<button class="btn small" onclick="applyAssistantText()">Apply</button></div>'
@@ -658,6 +670,16 @@ function viewUni(id){
   +row("Industry partners / co-op","Not in public bulk data — we do not invent partner names. Check the careers page: <a target=\'_blank\' rel=\'noopener\' href=\'https://www.google.com/search?q='+q+'+career+services+internships+co-op\'>search</a>","honest gap")
   +row("Athletics / NCAA division","Not in our dataset — no invented divisions. <a target=\'_blank\' rel=\'noopener\' href=\'https://www.google.com/search?q='+q+'+athletics+NCAA+division\'>Check athletics</a>"+(u.p_sport>=.08?". Sports/fitness programs are "+pct(u.p_sport)+" of degrees here (program strength, not team division).":""),"honest gap")
   +'</table></div></div>'
+  +'<div class="card" style="margin-top:14px"><h3 style="margin-top:0">'+(u.kind==="cc"?"Transfer pathway (2+2)":"Transfer-friendliness")+'</h3><table>'
+  +(u.kind==="cc"
+    ? row("Type","Community college (two-year) — listed only under the transfer pathway, never mixed into direct bachelor’s results","dataset")
+      +row("Transfer-out rate",u.transfer_rate!=null?pct(u.transfer_rate)+" of students transfer out":"Not reported","Scorecard TRANS_L4")
+      +row("Admission",u.open_admission?"Open admission — most qualified applicants admitted; F-1 paperwork + English readiness still apply":"Admit rate "+pct(u.admit_rate),"Scorecard OPENADMP")
+      +row("2+2 cost estimate","2 yrs here at est. net "+fmt$(a.net)+"/yr + 2 yrs at median four-year sticker "+fmt$(medianUniNet())+"/yr ≈ <b>"+fmt$(a.net*2+medianUniNet()*2)+"</b> total, saving ≈ "+fmt$(Math.max(medianUniNet()*4-(a.net*2+medianUniNet()*2),0))+" vs 4 years direct at the median","estimate")
+      +row("Articulation agreements","Which credits transfer to which university is NOT in our data — confirm a written articulation / guaranteed-transfer agreement with both schools before enrolling","honest gap")
+    : row("Accepting transfer students","Most four-year universities accept community-college transfers, but transfer admit rates, credit acceptance, and articulation agreements are NOT in our data — ask the transfer admissions office which credits count toward your major","honest gap")
+      +row("International share (context)",u.intl_share!=null?pct(u.intl_share,1)+" of undergrads":"Not reported","Scorecard 2026"))
+  +'</table></div>'
   +'<div class="card" style="margin-top:14px"><h3 style="margin-top:0">Lived reality — student assistant checks</h3><table>'
   +row("Weather",climateInfo(u).label+" — "+climateInfo(u).why,"general climate")
   +row("Food & faith",diverseInfo(u).label+" — "+diverseInfo(u).why,"proxy")
@@ -675,7 +697,7 @@ function viewUni(id){
   +'<div class="kv"><span>Out-of-state tuition + fees</span><b>'+fmt$(u.tuition_out_state)+'</b></div>'
   +'<div class="kv"><span>Estimated scholarship / yr</span><b>'+fmt$(a.low)+'–'+fmt$(a.high)+'</b></div>'
   +'<div class="kv"><span>Estimated net cost / yr</span><b>'+fmt$(a.net)+' · '+fmtNPR(a.net)+'</b></div>'
-  +'<div class="kv"><span>Estimated 4-year net</span><b>'+fmt$(a.net*4)+' · '+fmtNPR(a.net*4)+'</b></div>'
+  +(u.kind==="cc"?'<div class="kv"><span>Estimated 2+2 total (2 yrs here + 2 yrs median four-year)</span><b>'+fmt$(a.net*2+medianUniNet()*2)+' · '+fmtNPR(a.net*2+medianUniNet()*2)+'</b></div>':'<div class="kv"><span>Estimated 4-year net</span><b>'+fmt$(a.net*4)+' · '+fmtNPR(a.net*4)+'</b></div>')
   +'<p class="small mut">'+esc(a.note)+' NPR at approx. रू '+NPR+'/$1.</p></div>'
   +'<div class="card" style="margin-top:14px"><h3 style="margin-top:0">Outreach — talk to real people</h3>'
   +'<p class="mut small">Students who already study there are the best source on aid reality, housing, and community. Find them through public pages, then send a short message <b>yourself</b> — we draft, you send.</p>'

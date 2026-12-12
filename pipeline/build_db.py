@@ -47,6 +47,8 @@ SCORECARD_FIELDS = {
     "PREDDEG": ("predominant_degree", "INTEGER", "Predominant degree (3=bachelor's)"),
     "HIGHDEG": ("highest_degree", "INTEGER", "Highest degree offered"),
     "CURROPER": ("currently_operating", "INTEGER", "1 if currently operating"),
+    "ICLEVEL": ("institution_level", "INTEGER", "1=four-year 2=two-year 3=less-than-two-year"),
+    "DISTANCEONLY": ("distance_only", "INTEGER", "1 if distance-education only"),
     "LOCALE": ("locale", "INTEGER", "IPEDS locale code (11=large city ... 43=rural remote)"),
     "ADM_RATE": ("admit_rate", "REAL", "Admission rate, overall (not international-specific)"),
     "SATVR25": ("sat_reading_25", "INTEGER", "SAT Evidence-Based Reading 25th pct, admitted"),
@@ -217,14 +219,17 @@ def main():
     for name, src, _d, _nn, _t, pct in con.execute(
             "SELECT * FROM field_coverage ORDER BY pct_non_null DESC"):
         print(f"{name:<26} {pct:>9}%  {src}")
-    # The app's usable universe: operating bachelor's institutions with
-    # cost + admit data.
+    # The app's universe: ALL qualifying four-year schools (see
+    # export_web.py for the full rule + exclusions). Community
+    # colleges / two-year schools are not listed yet.
     n = con.execute("""SELECT COUNT(*) FROM universities
-        WHERE currently_operating=1 AND predominant_degree=3
-          AND intl_sticker_cost IS NOT NULL AND admit_rate IS NOT NULL
+        WHERE currently_operating=1 AND institution_level=1
+          AND predominant_degree=3 AND highest_degree>=3
+          AND distance_only=0
+          AND (intl_sticker_cost IS NOT NULL
+               OR tuition_out_state IS NOT NULL)
         """).fetchone()[0]
-    print(f"\nUsable universe (operating, bachelor's-predominant, "
-          f"cost + admit rate known): {n}")
+    print(f"\nFour-year universe (before service-academy exclusion): {n}")
     con.close()
     print(f"Wrote {DB_PATH}")
 

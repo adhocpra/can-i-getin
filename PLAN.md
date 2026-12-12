@@ -165,9 +165,17 @@ that treats scholarship realism and visa-era fit as first-class.
 
 ### Coverage reality (measured on the prototype build)
 
-Usable universe: **1,538** operating bachelor's institutions with cost
-+ admit rate known; **1,181** after size/online/territory/service-
-academy exclusions. Field coverage over all rows: international share
+Usable universe (updated Dec 12, 2026): **1,795** schools — all
+operating, four-year, bachelor's-predominant, degree-granting
+institutions with any cost data. The earlier 1,181 figure came from
+also requiring a reported admit rate and 800+ undergraduates, which
+hid hundreds of real options; schools with missing admit/SAT data are
+now kept with low-confidence labels. Community colleges (906) are a separate labelled set shown only
+under the CC → transfer pathway. Still excluded: two-year schools
+without an associate degree, graduate-only/certificate-only, closed,
+distance-only (F-1 is in-person), federal service academies, and
+no-cost-data schools. Coverage in the shipped set: admit rate 86%, SAT range 51%,
+grant % 97%, graduation rate 97%. Field coverage over all rows: international share
 87%, grant % 82%, earnings 84%, cost of attendance 52%, admit rate
 31%, SAT ranges 15%, graduation rate 36%. The long tail of US higher
 ed is data-poor; the product lives on the well-documented core and
@@ -340,6 +348,6 @@ On-campus job difficulty (size-derived estimate: competitive <2,500 undergrads, 
 
 ## Addendum 4 (Dec 12, 2026): student-assistant lived-reality filters + application fees — shipped
 
-Positioning: **a student assistant that filters by lived reality, not just rankings.** Climate tag + warm-only preference; diverse-campus proxy for food/faith (halal/temple/mosque proximity unverifiable — labelled); religious-affiliation flag from RELAFFIL (393/1,181 affiliated); housing band from room & board (96% coverage); safety = locale note + Clery link only; STEM/OPT 36-month note by field, co-op gap; application friction gaps labelled; international-support proxy (intl share + intl graduation). Assistant bar: keyword parsing + chips (warm, transit, lively, quiet, diverse, jobs, public/private, secular, STEM, under-$25k, support, free-fee) — rules, not fake AI. Verified parse of "only warm places, no car needed, under $25k, lively" → 9 matches.
+Positioning: **a student assistant that filters by lived reality, not just rankings.** Climate tag + warm-only preference; diverse-campus proxy for food/faith (halal/temple/mosque proximity unverifiable — labelled); religious-affiliation flag from RELAFFIL; housing band from room & board (96% coverage); safety = locale note + Clery link only; STEM/OPT 36-month note by field, co-op gap; application friction gaps labelled; international-support proxy (intl share + intl graduation). Assistant bar: keyword parsing + chips (warm, transit, lively, quiet, diverse, jobs, public/private, secular, STEM, under-$25k, support, free-fee) — rules, not fake AI. Verified parse of "only warm places, no car needed, under $25k, lively" → 9 matches.
 
 Application fees: curated subset of 11 schools in `pipeline/fee-data.json`, each with source URL + year (official: Colby/Grinnell/Denison free, Minot State $35, South Dakota State $25 waivable in Oct–Nov free period; secondary-sourced free/waivable: Bates, Davidson, Oberlin, Reed, Clark, Berea). All other schools: "Fee not in dataset — check admissions page." Saved page totals known fees, unknowns separate.

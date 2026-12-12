@@ -110,9 +110,14 @@ breakdown is always visible — no black box.
 | Institutional grant % and average | IPEDS SFA2223 `IGRNT_P/A` | 82% / 59% |
 
 *Coverage is over all 6,272 Scorecard rows (incl. grad-only, 2-year,
-closed). The usable universe — operating, bachelor's-predominant, cost
-+ admit rate known — is **1,538 schools**; after size/online/territory/
-service-academy exclusions the web prototype ships **1,181**.
+closed). The shipped universe is **1,795 schools**: all operating,
+four-year, bachelor's-predominant, degree-granting institutions with
+any cost data (missing admit/SAT kept, labelled low-confidence).
+Community colleges (906) ship as a separate kind=cc set shown only
+under the transfer pathway. Excluded: two-year without associate
+degree, graduate-only/certificate-only, closed, distance-only,
+federal service academies, no cost data. The earlier
+1,181 count additionally required admit rate + 800+ undergraduates.
 
 Releases used: College Scorecard bulk file dated 2026-11-02
 (`Most-Recent-Cohorts-Institution_11022026.zip`), IPEDS SFA2223

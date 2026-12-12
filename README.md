@@ -13,7 +13,7 @@ Every school on your shortlist answers the three questions students actually ask
 ## Features
 
 - Profile quiz: degree level (Bachelor's/Master's/PhD/transfer), current stage with intake timeline, English test, **transport situation (no car / car / don't care)**, GPA (Nepal board % conversion help), SAT/ACT optional, yearly budget, field, region, and your own fit weights
-- Ranked shortlist of 1,181 real US universities, each card answering all three questions with confidence labels
+- Ranked shortlist of 1,795 real four-year US colleges and universities — every operating, bachelor's-predominant four-year school with cost data (schools missing admit/SAT data are kept and labelled low-confidence, not hidden). **Community colleges (906) are listed separately under the transfer pathway** — never mixed into the direct bachelor's list, each card answering all three questions with confidence labels
 - University profile pages: required scores (SAT/ACT middle-50%), international student ratio, graduation/retention/earnings, your real chances with reasons, outreach helpers, and an honesty strip listing missing data
 - **Swipe mode — "It's a match 🎓":** card-stack shortlist, swipe right to save, left to skip; saved list feeds Compare
 - **University identity tags:** Carnegie class (R1/R2/Master's/Liberal Arts), "known for" from real program mix, field-strength match, international-community proxy tagline
@@ -26,6 +26,10 @@ Every school on your shortlist answers the three questions students actually ask
 - Cost calculator with USD/NPR and 4-year totals
 - Shareable links encoding your profile, built for WhatsApp sharing
 - Mobile-first, no accounts, no tracking, works as a static site
+
+## Coverage: why 1,795 schools?
+
+Earlier versions shipped 1,181 schools because the filter also required a reported admit rate and 800+ undergraduates. That hid hundreds of real four-year options. Now the list is **all qualifying four-year schools**: operating, four-year, bachelor's-predominant, degree-granting institutions with any cost data. Excluded: community colleges appear only under the transfer pathway (906 schools, transfer-out rate from Scorecard TRANS_L4, 2+2 cost estimate vs median four-year sticker; articulation agreements are an admitted gap), graduate-only and certificate-only schools, closed institutions, distance-only schools (F-1 study is in-person), federal service academies (effectively closed to internationals), and schools with no cost data at all.
 
 ## Data sources and honesty
 

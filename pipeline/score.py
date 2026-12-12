@@ -122,7 +122,7 @@ def aid_estimate(profile, uni):
         "aid_low": aid_low,
         "aid_high": aid_high,
         "aid_expected": int(expected),
-        "net_cost_est": int(sticker - expected),
+        "net_cost_est": int(max(sticker - expected, 0)),
         "confidence": confidence,
         "note": (f"{pct:.0f}% of first-time students get institutional "
                  f"grants averaging ${avg:,}; international estimate "
@@ -180,17 +180,17 @@ def fit_score(profile, uni, chance_score, aid):
 def shortlist(profile, limit=10):
     con = sqlite3.connect(DB_PATH)
     con.row_factory = sqlite3.Row
+    # All qualifying four-year schools; community colleges not listed
+    # yet. Missing admit/SAT data is kept (low-confidence bands).
     rows = con.execute("""
         SELECT * FROM universities
         WHERE currently_operating = 1
+          AND institution_level = 1
           AND predominant_degree = 3
-          AND intl_sticker_cost IS NOT NULL
-          AND admit_rate IS NOT NULL
-          AND undergrad_enrollment >= 800
-          AND state NOT IN ('PR','GU','VI','AS','MP')
-          AND name NOT LIKE '%World Campus%'
-          AND name NOT LIKE '%Global Campus%'
-          -- federal service academies: effectively closed to internationals
+          AND highest_degree >= 3
+          AND distance_only = 0
+          AND (intl_sticker_cost IS NOT NULL
+               OR tuition_out_state IS NOT NULL)
           AND name NOT LIKE '%Merchant Marine Academy%'
           AND name NOT LIKE '%Military Academy%'
           AND name NOT LIKE '%Naval Academy%'
@@ -203,6 +203,8 @@ def shortlist(profile, limit=10):
     for r in rows:
         uni = dict(r)
         band, cscore, cnote, cconf = chance_band(profile, uni)
+        if uni["intl_sticker_cost"] is None:
+            uni["intl_sticker_cost"] = uni["tuition_out_state"]
         aid = aid_estimate(profile, uni)
         if aid is None:
             continue
