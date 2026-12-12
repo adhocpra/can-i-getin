@@ -22,6 +22,7 @@ Every school on your shortlist answers the three questions students actually ask
 - **💼 Campus-life layer (highlighted differentiator, with transport):** on-campus job difficulty estimated from university size (competitive / moderate / many roles — never claimed job counts) and campus vibe (quiet small community → big-city buzz) from enrollment, locale, international share, and retention. Quiz asks vibe preference and whether campus-job income matters; fit score adjusts with explained breakdown bars
 - **🧭 Student assistant filter bar:** type "only warm places, no car needed, under $25k, lively" or tap chips — simple keyword rules (no fake AI) over lived-reality indicators: climate comfort, diverse-campus proxy (food/faith cannot be verified from data — labelled), religious-affiliation flag, housing-cost band, safety context with Clery-report links (no invented crime stats), STEM/OPT reality, international-support proxy
 - **🆓 Application-fee layer:** curated, sourced subset (free / waivable / fixed $X with source + year in `pipeline/fee-data.json`); every other school honestly labelled "Fee not in dataset". Free/waivable filter chip; Saved page totals known application costs with unknowns counted separately. Never an invented fee
+- **🔎 University search:** search box in the header and on the homepage — instant results across all 2,701 schools by name, city, or state (typo-tolerant), keyboard navigable, each result showing your chance band and estimated net cost; tap to open the full profile with your fit answers
 - Compare up to 3 schools side by side
 - Cost calculator with USD/NPR and 4-year totals
 - Shareable links encoding your profile, built for WhatsApp sharing
@@ -74,6 +75,10 @@ SPEC.md       Build specification
 The quiz asks what matters most — **money, ranking & reputation, or balanced** — and re-weights the fit score transparently (sliders stay adjustable). Reputation is a *selectivity & reputation proxy* from public data (admit rate, admitted SAT, graduation, earnings, R1/R2), never an official ranking. In reputation mode expensive selective schools stay visible with an above-budget warning instead of being hidden; in money mode a data-confidence guardrail stops tiny outlier schools topping the list on cheapness alone.
 
 A source-verified **scholarship-rules layer** flags "Based on your profile, you might qualify for…" — e.g. Texas's competitive-scholarship in-state tuition waiver (≥$1,000 scholarship, Tex. Educ. Code §54.213), UNM's International Amigo in-state rate, and automatic merit grids at Alabama, Oklahoma State, ULM, Ole Miss, and Kansas. Rules live in `pipeline/scholarship-rules.json` with official source + year; a match never guarantees eligibility — verify current rules with the university.
+
+## Hardening (Dec 12, 2026)
+
+Share-link and localStorage profiles are validated against allowlists and numeric ranges, so a malformed link or corrupted storage can never blank a page. All rendering escapes user/data-derived strings, interactive elements use event delegation (no inline handlers), and a hash-based Content-Security-Policy blocks injected scripts. Render errors show a friendly fallback with a way home; unknown routes and missing universities get a notice plus search; data-load failures offer retry. Stale saved/compare IDs are pruned, empty states name their actual cause with a next step, and quiz/calculator inputs are clamped to sane ranges.
 
 ## Roadmap
 
